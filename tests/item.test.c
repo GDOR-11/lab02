@@ -1,6 +1,7 @@
 #include "../item.h"
 #include <assert.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 int main(void) {
@@ -17,8 +18,10 @@ int main(void) {
         assert(result.item.value == -1);
         assert(result.item.durability == 37);
 
-        assert(strcmp(itemToStr(result.item),
+        char *str = itemToStr(result.item);
+        assert(strcmp(str,
                       "{WEAPON abcdefghijklmnopqrstuvwxyzABCDE -1 37}") == 0);
+        free(str);
     }
 
     {
@@ -30,7 +33,9 @@ int main(void) {
         assert(result.item.value == 37);
         assert(result.item.durability == -1);
 
-        assert(strcmp(itemToStr(result.item), "{TREASURE 1 37 -1}") == 0);
+        char *str = itemToStr(result.item);
+        assert(strcmp(str, "{TREASURE 1 37 -1}") == 0);
+        free(str);
     }
 
     {
@@ -42,7 +47,9 @@ int main(void) {
         assert(result.item.value == 0);
         assert(result.item.durability == 0);
 
-        assert(strcmp(itemToStr(result.item), "{}") == 0);
+        char *str = itemToStr(result.item);
+        assert(strcmp(str, "{}") == 0);
+        free(str);
     }
 
     {
@@ -61,7 +68,9 @@ int main(void) {
         assert(result.item.value == 37);
         assert(result.item.durability == -1);
 
-        assert(strcmp(itemToStr(result.item), "{TREASURE abc 37 -1}") == 0);
+        char *str = itemToStr(result.item);
+        assert(strcmp(str, "{TREASURE abc 37 -1}") == 0);
+        free(str);
     }
 
     for (int i = 0; i < 3; i++) {
