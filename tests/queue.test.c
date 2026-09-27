@@ -41,6 +41,7 @@ int main(void) {
         } else {
             assert(c11Queue_isEmpty(queue));
         }
+        free(elmt);
     }
 
     for (int i = 0; i < 500; i++) {
