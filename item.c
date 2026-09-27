@@ -46,7 +46,7 @@ ReadItemResult readItem(FILE *file) {
 
     Item item;
 
-    if (fscanf(file, "%d", &item.type) != 1) {
+    if (fscanf(file, "%d", (int *)&item.type) != 1) {
         if (fgetc(file) != '}')
             return readItemError(file, offset);
 
