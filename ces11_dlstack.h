@@ -39,8 +39,9 @@ void c11Stack_free(c11Stack *stack);
 bool c11Stack_isEmpty(c11Stack *stack);
 
 /**
- * @brief Retrieves a pointer the top of the stack. 
+ * @brief Retrieves a pointer the top of a non-empty (!) stack. 
  * 
+ * Calling this function on an empty stack results in UB.
  * The returned pointer has no ownership of its data (a.k.a. deallocating it
  * results in a double free), and, for the lifetime of the pointer (a.k.a. for
  * as long as you are using it), you must not modify the queue in any way. If
@@ -52,8 +53,9 @@ bool c11Stack_isEmpty(c11Stack *stack);
 void *c11Stack_top(c11Stack *stack);
 
 /**
- * @brief Retrieves a pointer to a copy of the top of the stack.
+ * @brief Retrieves a pointer to a copy of the top of a non-empty (!) stack.
  *
+ * Calling this function on an empty stack results in UB.
  * The returned pointer has ownership of the data, so forgetting to free it will
  * result in a memory leak. On allocation error, this function returns NULL.
  *
@@ -95,14 +97,18 @@ bool c11Stack_movePush(c11Stack *stack, void *element);
 bool c11Stack_push(c11Stack *stack, void *element);
 
 /**
- * @brief Removes and deallocates the top of the stack.
+ * @brief Removes and deallocates the top of a non-empty (!) stack.
+ *
+ * Calling this function on an empty stack results in UB.
+ *
  * @param stack The element whose top will be removed.
  */
 void c11Stack_pop(c11Stack *stack);
 
 /**
- * @brief Removes the top of the stack, returning it.
+ * @brief Removes the top of a non-empty (!) stack, returning it.
  *
+ * Calling this function on an empty stack results in UB.
  * This is more efficient than calling c11Stack_topCopy and c11Stack_pop, mainly
  * because it avoids copying the data. Do note that the returned pointer has
  * ownership of the data, so forgetting to free it will result in a memory leak.

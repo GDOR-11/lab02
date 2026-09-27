@@ -62,7 +62,6 @@ struct c11Stack {
     struct c11StackNode *first;
 };
 
-// TODO: tested
 c11Stack *c11Stack_init(size_t element_size) {
     c11Stack *stack = malloc(sizeof(c11Stack));
     if (stack == NULL)

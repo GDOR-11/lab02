@@ -13,6 +13,7 @@ int main(void) {
         assert(elmt != &i);
         assert(*elmt == i);
 
+        assert(!c11Queue_isEmpty(queue));
         assert(*(int *)c11Queue_front(queue) == 0);
         assert(*(int *)c11Queue_back(queue) == i);
         assert((int *)c11Queue_back(queue) == elmt);
@@ -28,6 +29,7 @@ int main(void) {
 
     for (int i = 0; i < 500; i++) {
         c11Queue_pop(queue);
+        assert(!c11Queue_isEmpty(queue));
         assert(*(int *)c11Queue_front(queue) == i + 1);
         assert(*(int *)c11Queue_back(queue) == 999);
     }
@@ -38,6 +40,7 @@ int main(void) {
         if (i != 999) {
             assert(*(int *)c11Queue_front(queue) == i + 1);
             assert(*(int *)c11Queue_back(queue) == 999);
+            assert(!c11Queue_isEmpty(queue));
         } else {
             assert(c11Queue_isEmpty(queue));
         }
