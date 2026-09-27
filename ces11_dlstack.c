@@ -78,7 +78,7 @@ void c11Stack_free(c11Stack *stack) {
     while (curr != NULL) {
         c11StackNode *tmp = curr;
         curr = curr->next;
-        free(tmp);
+        freeNode(tmp);
     }
     free(stack);
 }
