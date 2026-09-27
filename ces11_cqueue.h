@@ -1,0 +1,128 @@
+// Arquivo: ces11_cqueue.h
+//
+// [CES-11] T30.4: Lab02
+// Gabriel Delai Onzi Ramalho
+// 9408
+//
+// neovim ≈ vim ⋙ emacs (⋙ resto)
+
+#ifndef CES11CQUEUE_H
+#define CES11CQUEUE_H
+
+#include <stdbool.h>
+#include <stddef.h>
+
+/**
+ * @brief A linear data structure in which you can add (push) and remove (pop)
+ *        elements only at fixed opposite ends (called the back and the front,
+ *        respectively), and inspect both ends.
+ */
+typedef struct c11Queue c11Queue;
+
+/**
+ * @brief Initializes a c11Queue, returning a pointer to it.
+ * @param element_size The size of the elements to be stored in the queue.
+ * @return A pointer to the queue, or NULL if memory allocation failed.
+ */
+c11Queue *c11Queue_init(size_t element_size);
+
+/**
+ * @brief Deallocates a c11Queue
+ * @param queue The queue to deallocate
+ */
+void c11Queue_free(c11Queue *queue);
+
+/**
+ * @brief Verifies whether a c11Queue is empty.
+ * @param queue The queue to be verified.
+ * @return A boolean indicating if the queue is empty or not.
+ */
+bool c11Queue_isEmpty(c11Queue *queue);
+
+/**
+ * @brief Returns a pointer to the front of the queue.
+ *
+ * The returned pointer has no ownership of its data (a.k.a. deallocating it
+ * results in a double free), and, for the lifetime of the pointer (a.k.a. for
+ * as long as you are using it), you must not modify the queue in any way. If
+ * you do, the pointer may become invalid, resulting in a segmentation fault.
+ *
+ * @param queue The queue whose front will be returned.
+ * @return A pointer to the front of the queue.
+ */
+void *c11Queue_front(c11Queue *queue);
+
+/**
+ * @brief Returns a pointer to the back of the queue.
+ *
+ * The returned pointer has no ownership of its data (a.k.a. deallocating it
+ * results in a double free), and, for the lifetime of the pointer (a.k.a. for
+ * as long as you are using it), you must not modify the queue in any way. If
+ * you do, the pointer may become invalid, resulting in a segmentation fault.
+ *
+ * @param queue The queue whose back will be returned.
+ * @return A pointer to the back of the queue.
+ */
+void *c11Queue_back(c11Queue *queue);
+
+/**
+ * @brief Returns a copy of the front of the queue.
+ *
+ * The returned pointer owns the returned data, so forgetting to deallocate it
+ * will result in a memory leak. If memory allocation for the copy failed, this
+ * function returns NULL.
+ *
+ * @param queue The queue whose front will be returned.
+ * @return A pointer to the front of the queue.
+ */
+void *c11Queue_frontCopy(c11Queue *queue);
+
+/**
+ * @brief Returns a copy of the back of the queue.
+ *
+ * The returned pointer owns the returned data, so forgetting to deallocate it
+ * will result in a memory leak. If memory allocation for the copy failed, this
+ * function returns NULL.
+ *
+ * @param queue The queue whose back will be returned.
+ * @return A pointer to the back of the queue.
+ */
+void *c11Queue_backCopy(c11Queue *queue);
+
+/**
+ * @brief Inserts an element into the back of the queue.
+ *
+ * The returned pointer has no ownership of its data (a.k.a. deallocating it
+ * results in a double free), and, for the lifetime of the pointer (a.k.a. for
+ * as long as you are using it), you must not modify the queue in any way. If
+ * you do, the pointer may become invalid, resulting in a segmentation fault.
+ *
+ * If memory allocation for making space for the new element failed, this
+ * function returns NULL and leaves the queue unaltered.
+ *
+ * @param queue The queue in which to insert the element.
+ * @param element A pointer to the element to be inserted.
+ * @return A pointer to the new back of the queue.
+ */
+void *c11Queue_push(c11Queue *queue, void *element);
+
+/**
+ * @brief Removes an element from the front of the queue.
+ * @param queue The queue whose front will be popped.
+ */
+void c11Queue_pop(c11Queue *queue);
+
+/**
+ * @brief Removes an element from the front of the queue.
+ *
+ * This function is not more efficient than calling c11Queue_frontCopy and
+ * c11Queue_pop, it exists only for convenience.
+ * If space could not be allocated for the returned copy, NULL is returned and
+ * the front of the queue is not removed.
+ *
+ * @param queue The queue whose front will be popped and returned.
+ * @return The old front of the queue.
+ */
+void *c11Queue_popReturn(c11Queue *queue);
+
+#endif
