@@ -40,8 +40,9 @@ void c11Queue_free(c11Queue *queue);
 bool c11Queue_isEmpty(c11Queue *queue);
 
 /**
- * @brief Returns a pointer to the front of the queue.
+ * @brief Returns a pointer to the front of a non-empty (!) queue.
  *
+ * Calling this function on an empty queue results in UB.
  * The returned pointer has no ownership of its data (a.k.a. deallocating it
  * results in a double free), and, for the lifetime of the pointer (a.k.a. for
  * as long as you are using it), you must not modify the queue in any way. If
@@ -53,8 +54,9 @@ bool c11Queue_isEmpty(c11Queue *queue);
 void *c11Queue_front(c11Queue *queue);
 
 /**
- * @brief Returns a pointer to the back of the queue.
+ * @brief Returns a pointer to the back of a non-empty (!) queue.
  *
+ * Calling this function on an empty queue results in UB.
  * The returned pointer has no ownership of its data (a.k.a. deallocating it
  * results in a double free), and, for the lifetime of the pointer (a.k.a. for
  * as long as you are using it), you must not modify the queue in any way. If
@@ -66,8 +68,9 @@ void *c11Queue_front(c11Queue *queue);
 void *c11Queue_back(c11Queue *queue);
 
 /**
- * @brief Returns a copy of the front of the queue.
+ * @brief Returns a copy of the front of a non-empty (!) queue.
  *
+ * Calling this function on an empty queue results in UB.
  * The returned pointer owns the returned data, so forgetting to deallocate it
  * will result in a memory leak. If memory allocation for the copy failed, this
  * function returns NULL.
@@ -78,8 +81,9 @@ void *c11Queue_back(c11Queue *queue);
 void *c11Queue_frontCopy(c11Queue *queue);
 
 /**
- * @brief Returns a copy of the back of the queue.
+ * @brief Returns a copy of the back of a non-empty (!) queue.
  *
+ * Calling this function on an empty queue results in UB.
  * The returned pointer owns the returned data, so forgetting to deallocate it
  * will result in a memory leak. If memory allocation for the copy failed, this
  * function returns NULL.
@@ -107,14 +111,18 @@ void *c11Queue_backCopy(c11Queue *queue);
 void *c11Queue_push(c11Queue *queue, void *element);
 
 /**
- * @brief Removes an element from the front of the queue.
+ * @brief Removes an element from the front of a non-empty (!) queue.
+ *
+ * Calling this function on an empty queue results in UB.
+ *
  * @param queue The queue whose front will be popped.
  */
 void c11Queue_pop(c11Queue *queue);
 
 /**
- * @brief Removes an element from the front of the queue.
+ * @brief Removes an element from the front of a non-empty (!) queue.
  *
+ * Calling this function on an empty queue results in UB.
  * This function is not more efficient than calling c11Queue_frontCopy and
  * c11Queue_pop, it exists only for convenience.
  * If space could not be allocated for the returned copy, NULL is returned and
