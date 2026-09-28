@@ -19,7 +19,7 @@
  *
  * If seeking was impossible, this function prints an error message (which is
  * specific to readItem) to stderr and exits with EXIT_FAILURE.
- * 
+ *
  * @param file The file which should be seeked.
  * @param original_offset The original file position indicator.
  */

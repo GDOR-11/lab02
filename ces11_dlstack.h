@@ -39,8 +39,8 @@ void c11Stack_free(c11Stack *stack);
 bool c11Stack_isEmpty(c11Stack *stack);
 
 /**
- * @brief Retrieves a pointer the top of a non-empty (!) stack. 
- * 
+ * @brief Retrieves a pointer the top of a non-empty (!) stack.
+ *
  * Calling this function on an empty stack results in UB.
  * The returned pointer has no ownership of its data (a.k.a. deallocating it
  * results in a double free), and, for the lifetime of the pointer (a.k.a. for

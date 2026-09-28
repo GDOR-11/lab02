@@ -82,13 +82,9 @@ void c11Stack_free(c11Stack *stack) {
     free(stack);
 }
 
-bool c11Stack_isEmpty(c11Stack *stack) {
-    return stack->first == NULL;
-}
+bool c11Stack_isEmpty(c11Stack *stack) { return stack->first == NULL; }
 
-void *c11Stack_top(c11Stack *stack) {
-    return stack->first->data;
-}
+void *c11Stack_top(c11Stack *stack) { return stack->first->data; }
 
 void *c11Stack_topCopy(c11Stack *stack) {
     void *copy = malloc(stack->elmt_size);

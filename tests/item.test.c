@@ -19,8 +19,8 @@ int main(void) {
         assert(result.item.durability == 37);
 
         char *str = itemToStr(result.item);
-        assert(strcmp(str,
-                      "{WEAPON abcdefghijklmnopqrstuvwxyzABCDE -1 37}") == 0);
+        assert(strcmp(str, "{WEAPON abcdefghijklmnopqrstuvwxyzABCDE -1 37}") ==
+               0);
         free(str);
     }
 

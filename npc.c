@@ -31,7 +31,7 @@ typedef struct {
  *
  * If seeking was impossible, this function prints an error message (which is
  * specific to ReadNpcType) to stderr and exits with exit_failure.
- * 
+ *
  * @param file The file which should be seeked.
  * @param original_offset The original file position indicator.
  */
@@ -60,7 +60,6 @@ static ReadNpcTypeResult readNpcTypeError(FILE *file, long original_offset) {
  */
 static ReadNpcTypeResult readNpcType(FILE *file) {
     long offset = ftell(file);
-
 
     char s[9];
     if (fscanf(file, " %8s", s) != 1)
@@ -108,7 +107,7 @@ static char *npcTypeToStr(NpcType type) {
  *
  * If seeking was impossible, this function prints an error message (which is
  * specific to readNpcError) to stderr and exits with exit_failure.
- * 
+ *
  * @param file The file which should be seeked.
  * @param original_offset The original file position indicator.
  */
@@ -180,7 +179,7 @@ char *npcToStr(Npc npc) {
     }
 
     char *str = saprintf("%s %s %d %g %s", npcTypeStr, npc.name, npc.hp,
-                    npc.tradeRate, itemStr);
+                         npc.tradeRate, itemStr);
 
     free(itemStr);
     free(npcTypeStr);

@@ -15,12 +15,12 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "ascii.h"
 #include "ces11_cqueue.h"
 #include "ces11_dlstack.h"
 #include "item.h"
 #include "npc.h"
 #include "pc.h"
-#include "ascii.h"
 
 /**
  * @brief Executes all the actions involved in attacking a monster (a.k.a.

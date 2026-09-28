@@ -29,7 +29,7 @@ typedef struct {
  * @brief Creates a playable character, returning NULL on allocation failure.
  *
  * The returned value has ownership of its data, so do not forget to call
- * PC_free on it. 
+ * PC_free on it.
  *
  * @param name The name of the PC.
  * @return A pointer to the playable character.
