@@ -1,7 +1,7 @@
 #include "../npc.h"
 #include "../item.h"
-#include "../utils.h"
 #include <assert.h>
+#include <stdlib.h>
 #include <string.h>
 
 int main(void) {
@@ -20,6 +20,11 @@ int main(void) {
         assert(strcmp(result.npc.loot.name, "a") == 0);
         assert(result.npc.loot.value == -1);
         assert(result.npc.loot.durability == 37);
+
+        char *str = npcToStr(result.npc);
+        assert(strcmp(str, "MONSTER abcdefghijklmnopqrstuvwxyzABCDE 37 -1 "
+                           "{WEAPON a -1 37}") == 0);
+        free(str);
     }
 
     {
@@ -30,6 +35,11 @@ int main(void) {
         assert(strcmp(result.npc.name, "chagas") == 0);
         assert(result.npc.hp == -1);
         assert(result.npc.tradeRate == -1);
+        assert(result.npc.loot.durability == 37);
+
+        char *str = npcToStr(result.npc);
+        assert(strcmp(str, "VILLAGER chagas -1 -1 {WEAPON a -1 37}") == 0);
+        free(str);
     }
 
     {
@@ -39,7 +49,12 @@ int main(void) {
         assert(result.npc.type == MERCHANT);
         assert(strcmp(result.npc.name, "chaga") == 0);
         assert(result.npc.hp == -1);
-        assert(result.npc.tradeRate == -1);
+        assert(result.npc.tradeRate - 37.3 < 1e-6);
+        assert(result.npc.loot.durability == 37);
+
+        char *str = npcToStr(result.npc);
+        assert(strcmp(str, "MERCHANT chaga -1 37.3 {WEAPON a -1 37}") == 0);
+        free(str);
     }
 
     {
@@ -55,6 +70,11 @@ int main(void) {
         assert(strcmp(result.npc.name, "VILLAGER") == 0);
         assert(result.npc.hp == -1);
         assert(result.npc.tradeRate == -1);
+        assert(result.npc.loot.durability == 37);
+
+        char *str = npcToStr(result.npc);
+        assert(strcmp(str, "VILLAGER VILLAGER -1 -1 {WEAPON a -1 37}") == 0);
+        free(str);
     }
 
     for (int i = 0; i < 5; i++) {

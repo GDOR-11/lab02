@@ -179,7 +179,7 @@ char *npcToStr(Npc npc) {
         return NULL;
     }
 
-    char *str = saprintf("%s %s %d %f %s", npcTypeStr, npc.name, npc.hp,
+    char *str = saprintf("%s %s %d %g %s", npcTypeStr, npc.name, npc.hp,
                     npc.tradeRate, itemStr);
 
     free(itemStr);

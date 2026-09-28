@@ -3,8 +3,7 @@ MONSTER abcdefghijklmnopqrstuvwxyzABCDE 37 -1 {0 a -1 37}
 
        	  	
 	
-     			     VILLAGER chagas -1 -1 {0 a -1 37}MERCHANT chaga -1 -1 {0 a
--1 37}
+     			     VILLAGER chagas -1 -1 {0 a -1 37}MERCHANT chaga -1 37.3 {0 a -1 37}
 VIVILLAGER VILLAGER -1 -1 {0 a -1 37}
 VILLAGER VILLAGER -1 -1 {0 a -1 37
 VILLAGER chagas -1 {0 a -1 37}
