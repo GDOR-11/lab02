@@ -6,12 +6,11 @@
 //
 // neovim ≈ vim ⋙ emacs (⋙ resto)
 
+#include "ces11_dlstack.h"
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
-
-#include "ces11_dlstack.h"
 
 /**
  * @brief A node in a c11Stack, which holds a pointer to its data and may hold a

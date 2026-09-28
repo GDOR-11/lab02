@@ -10,17 +10,16 @@
 // TODO: actually do the TODO
 // TODO: stop ignoring myself
 
-#include <errno.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-
 #include "ascii.h"
 #include "ces11_cqueue.h"
 #include "ces11_dlstack.h"
 #include "item.h"
 #include "npc.h"
 #include "pc.h"
+#include <errno.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 
 /**
  * @brief Executes all the actions involved in attacking a monster (a.k.a.

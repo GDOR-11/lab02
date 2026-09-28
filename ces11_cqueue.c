@@ -6,12 +6,11 @@
 //
 // neovim ≈ vim ⋙ emacs (⋙ resto)
 
+#include "ces11_cqueue.h"
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
-
-#include "ces11_cqueue.h"
 
 struct c11Queue {
     void *data;
