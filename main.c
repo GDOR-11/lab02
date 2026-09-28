@@ -20,8 +20,7 @@
 #include "item.h"
 #include "npc.h"
 #include "pc.h"
-
-#define ASCII_FILENAME "ascii.txt"
+#include "ascii.h"
 
 /**
  * @brief Executes all the actions involved in attacking a monster (a.k.a.
@@ -31,7 +30,6 @@
  * @param monster The monster.
  * @return Whether the player lived after the encounter.
  */
-// TODO: semitested
 bool attackMonster(PC *pc, Npc *monster);
 
 /**
@@ -41,10 +39,8 @@ bool attackMonster(PC *pc, Npc *monster);
  * @param pc The player.
  * @param merchant The merchant.
  */
-// TODO: semitested
 void sellToMerchant(PC *pc, Npc *merchant);
 
-// TODO: semitested
 int main(int argc, char *argv[]) {
     // note for the entire main function:
     // fprintfs into stderr are intentionally not checked for errors because, at
@@ -73,43 +69,18 @@ int main(int argc, char *argv[]) {
 
     input = fopen(input_filename, "r");
     output = fopen(output_filename, "w");
-    ascii = fopen(ASCII_FILENAME, "r");
 
     // if one of the files couldn't be opened, print a relevant error message to
     // stderr and exit.
-    if (input == NULL || output == NULL || ascii == NULL) {
-        char *filename;
-        if (input == NULL)
-            filename = input_filename;
-        else if (output == NULL)
-            filename = output_filename;
-        else
-            filename = ASCII_FILENAME;
-
+    if (input == NULL || output == NULL) {
+        char *filename = input == NULL ? input_filename : output_filename;
         fprintf(stderr, "Could not open file \"%s\". (%s)\n", filename,
                 strerror(errno));
         exit_status = EXIT_FAILURE;
         goto cleanup_and_exit;
     }
 
-    // copy the contents of ascii into output.
-    while (!feof(ascii)) {
-        char line[256];
-        // if fgets fails and it's not because of EOF, panic.
-        if (fgets(line, 256, ascii) == NULL && !feof(ascii)) {
-            fprintf(stderr, "Error while reading the file \"%s\". (%s)\n",
-                    ASCII_FILENAME, strerror(errno));
-            exit_status = EXIT_FAILURE;
-            goto cleanup_and_exit;
-        }
-        // if fputs fails, panic.
-        if (fputs(line, output) == EOF) {
-            fprintf(stderr, "Error while writing to the file \"%s\". (%s)\n",
-                    output_filename, strerror(errno));
-            exit_status = EXIT_FAILURE;
-            goto cleanup_and_exit;
-        }
-    }
+    fprintf(output, "%s\n", ASCII_ART);
 
     pc = PC_init("tanto faz");
     // if creating the player or equiping the starting item fails, panic.
@@ -179,8 +150,6 @@ cleanup_and_exit:
         fclose(input);
     if (output != NULL)
         fclose(output);
-    if (ascii != NULL)
-        fclose(ascii);
     if (pc != NULL)
         PC_free(pc);
 

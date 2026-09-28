@@ -14,7 +14,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-// TODO: tested
 PC *PC_init(char *name) {
     PC *pc = malloc(sizeof(PC));
     if (pc == NULL)

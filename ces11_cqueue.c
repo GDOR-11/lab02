@@ -21,7 +21,6 @@ struct c11Queue {
     size_t cap;   // capacity in number of elements
 };
 
-// TODO: tested
 c11Queue *c11Queue_init(size_t element_size) {
     c11Queue *queue = malloc(sizeof(c11Queue));
     if (queue == NULL)
@@ -41,7 +40,6 @@ c11Queue *c11Queue_init(size_t element_size) {
     return queue;
 }
 
-// TODO: tested
 void c11Queue_free(c11Queue *queue) {
     free(queue->data);
     free(queue);
