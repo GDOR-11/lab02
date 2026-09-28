@@ -53,7 +53,7 @@ int main(int argc, char *argv[]) {
 
     // goto cleanup_and_exit; deconstructs there variables (if non-NULL) and
     // exits with exit_status.
-    FILE *input = NULL, *output = NULL, *ascii = NULL;
+    FILE *input = NULL, *output = NULL;
     PC *pc = NULL;
     int exit_status = EXIT_SUCCESS;
 
@@ -79,7 +79,8 @@ int main(int argc, char *argv[]) {
         goto cleanup_and_exit;
     }
 
-    fprintf(output, "%s\n", ASCII_ART);
+    fprintf(output, "%s\n\n\n\n\n", ASCII_ART_1);
+    fprintf(output, "%s\n\n\n\n\n", ASCII_ART_2);
 
     pc = PC_init("tanto faz");
     // if creating the player or equiping the starting item fails, panic.
