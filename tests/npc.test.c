@@ -63,4 +63,6 @@ int main(void) {
         while (fgetc(file) != '\n')
             ;
     }
+
+    fclose(file);
 }
