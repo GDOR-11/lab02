@@ -80,7 +80,7 @@ int main(int argc, char *argv[]) {
     }
 
     fprintf(output, "%s\n\n\n\n\n", ASCII_ART_1);
-    fprintf(output, "%s\n\n\n\n\n", ASCII_ART_2);
+    fprintf(output, "%s%s\n\n\n\n\n", ASCII_ART_2, ASCII_ART_3);
 
     pc = PC_init("tanto faz");
     // if creating the player or equiping the starting item fails, panic.
