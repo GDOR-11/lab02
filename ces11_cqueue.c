@@ -52,7 +52,7 @@ bool c11Queue_isEmpty(c11Queue *queue) { return queue->start == queue->end; }
  * @return The index of the front of the queue.
  */
 static inline size_t lastIndex(c11Queue *queue) {
-    return queue->end == 0 ? queue->cap : queue->end - 1;
+    return queue->end == 0 ? queue->cap - 1 : queue->end - 1;
 }
 
 /**
