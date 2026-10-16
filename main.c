@@ -171,7 +171,7 @@ bool attackMonster(PC *pc, Npc *monster) {
 }
 
 void sellToMerchant(PC *pc, Npc *merchant) {
-    while (!c11Stack_isEmpty(pc->backpack)) {
+    for (int i = 0; i < 2 && !c11Stack_isEmpty(pc->backpack); i++) {
         Item item = *(Item *)c11Stack_top(pc->backpack);
         pc->coins += item.value * merchant->tradeRate;
         c11Stack_pop(pc->backpack);

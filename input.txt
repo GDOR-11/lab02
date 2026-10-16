@@ -1,21 +1,22 @@
-MONSTER Kenny 1 -1 {0 Crowbar -1 4}
-VILLAGER Link -1 -1 {0 MasterSword -1 9999}
-MONSTER Ganondorf 3 -1 {1 Triforce 1000 -1}
-MONSTER Xenomorph 2 -1 {0 BFG9000 -1 12}
-MONSTER Sephiroth 4 -1 {1 Materia 500 -1}
-MERCHANT TomNook -1 0.2 {}
-VILLAGER PrincessPeach -1 -1 {0 Jump -1 1}
-MONSTER Bowser 5 -1 {0 BlueShell -1 6}
-MONSTER PyramidHead 3 -1 {1 RedPyramid 250 -1}
-MONSTER DarthVader 6 -1 {0 Lightsaber -1 9}
-MERCHANT Mordin -1 0.4 {}
-VILLAGER Kirby -1 -1 {0 StarRod -1 999}
-MONSTER TheLich 4 -1 {1 Phylactery 900 -1}
-MONSTER Sauron 5 -1 {0 Sting -1 6}
-MERCHANT ScroogeMcDuck -1 0.1 {}
-VILLAGER Samus -1 -1 {0 ArmCannon -1 999}
-MONSTER ReDead 2 -1 {1 Rupee 200 -1}
-MONSTER Ridley 4 -1 {0 PlasmaBeam -1 7}
-MERCHANT Scrooge -1 0.5 {}
-MONSTER Cthulhu 5 -1 {1 TentacleRelic 1000 -1}
-VILLAGER GLaDOS -1 -1 {0 Cake -1 999}
+VILLAGER Inicio -1 -1 {0 Ignorada -1 100}
+MERCHANT MochilaVazia -1 0.5 {}
+MONSTER Abrir 1 -1 {0 Zeta -1 30}
+MONSTER ColetarBeta 1 -1 {0 Beta -1 4}
+MONSTER ColetarAlfa 1 -1 {0 Alfa -1 4}
+MONSTER ColetarGama 1 -1 {0 Gama -1 2}
+VILLAGER OrganizarArmas -1 -1 {0 Presente -1 999}
+MONSTER TesouroBronze 1 -1 {1 Bronze 7 -1}
+MONSTER TesouroRubi 1 -1 {1 Rubi 41 -1}
+MONSTER TesouroPrata 1 -1 {1 Prata 13 -1}
+MONSTER TesouroEsmeralda 1 -1 {1 Esmeralda 41 -1}
+VILLAGER OrganizarTudo -1 -1 {1 JoiaIgnorada 999 -1}
+MERCHANT PrimeiraVenda -1 0.5 {}
+MERCHANT SegundaVenda -1 1.5 {}
+MERCHANT VazioNovamente -1 2.0 {}
+VILLAGER Conferir -1 -1 {0 Nada -1 999}
+VILLAGER ConferirDeNovo -1 -1 {0 Nada -1 999}
+MONSTER Ultimo 3 -1 {1 TesouroFinal 100 -1}
+MONSTER TesouroPequeno 1 -1 {1 Pequeno 5 -1}
+MONSTER TesouroMedio 1 -1 {1 Medio 11 -1}
+MERCHANT SemNovaOrdenacao -1 0.5 {}
+VILLAGER Encerrar -1 -1 {1 OutraJoiaIgnorada 999 -1}
