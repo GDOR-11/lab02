@@ -118,4 +118,19 @@ void c11Stack_pop(c11Stack *stack);
  */
 void *c11Stack_popReturn(c11Stack *stack);
 
+/**
+ * @brief Exetues a given function for each element of the stack.
+ *
+ * The parameters to the function are a pointer to the current element and its
+ * position in the stack (a.k.a. its index). The given pointer doesn't own its
+ * data, therefore do not free it.
+ *
+ * This function can be used to modify the values in the stack by modifying the
+ * data behind the pointer.
+ *
+ * @param stack The stack over which to iterate.
+ * @param function The code to be executed for each element.
+ */
+void c11Stack_forEach(c11Stack *stack, void (*function)(void *, size_t));
+
 #endif

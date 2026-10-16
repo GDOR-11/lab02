@@ -130,3 +130,50 @@ void *c11Stack_popReturn(c11Stack *stack) {
     free(first);
     return data;
 }
+
+static void c11Stack_slowForEach(c11Stack *stack,
+                                 void (*function)(void *, size_t)) {
+    if (c11Stack_isEmpty(stack))
+        return;
+
+    // fallback to quadratic algorithm
+    c11StackNode *curr = stack->first;
+    while (curr->next != NULL)
+        curr = curr->next;
+
+    size_t i;
+    for (i = 0; curr != stack->first; i++) {
+        function(curr->data, i);
+
+        c11StackNode *next = stack->first;
+        // like it or not, this is what peak legibility looks like
+        while (next->next != curr)
+            next = next->next;
+        curr = next;
+    }
+    function(curr->data, i);
+}
+
+void c11Stack_forEach(c11Stack *stack, void (*function)(void *, size_t)) {
+    c11Stack *aux = c11Stack_init(sizeof(void *));
+    if (aux == NULL) {
+        c11Stack_slowForEach(stack, function);
+        return;
+    }
+
+    for (c11StackNode *node = stack->first; node != NULL; node = node->next) {
+        if (!c11Stack_push(aux, &node->data)) {
+            c11Stack_free(aux);
+            c11Stack_slowForEach(stack, function);
+            return;
+        }
+    }
+
+    for (size_t i = 0; !c11Stack_isEmpty(aux); i++) {
+        void **data = (void **)c11Stack_popReturn(aux);
+        function(*data, i);
+        free(data);
+    }
+
+    c11Stack_free(aux);
+}
