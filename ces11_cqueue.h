@@ -133,4 +133,19 @@ void c11Queue_pop(c11Queue *queue);
  */
 void *c11Queue_popReturn(c11Queue *queue);
 
+/**
+ * @brief Exetues a given function for each element of the queue.
+ *
+ * The parameters to the function are a pointer to the current element and its
+ * position in the queue (a.k.a. its index). The given pointer doesn't own its
+ * data, therefore do not free it.
+ *
+ * This function can be used to modify the values in the queue by modifying the
+ * data behind the pointer.
+ *
+ * @param queue The queue over which to iterate.
+ * @param function The code to be executed for each element.
+ */
+void c11Queue_forEach(c11Queue *queue, void (*function)(void *, size_t));
+
 #endif

@@ -152,3 +152,11 @@ void *c11Queue_popReturn(c11Queue *queue) {
     c11Queue_pop(queue);
     return front;
 }
+
+void c11Queue_forEach(c11Queue *queue, void (*function)(void *, size_t)) {
+    for (size_t i = queue->start, index = 0; i != queue->end; i++, index++) {
+        if (i == queue->cap)
+            i = 0;
+        function((char *)queue->data + i * queue->elmt_size, index);
+    }
+}
