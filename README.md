@@ -8,3 +8,11 @@ no arquivo zip, estão apenas os arquivos necessários para compilar o código (
 README.md). Para ver todos os arquivos utilizados para desenvolver e testar o
 programa, primeiramente admita que neovim>emacs, e somente então eu considerarei
 tornar o repositório https://github.com/GDOR-11/lab02 público.
+
+o comando usado para criar o arquivo zip foi:
+
+```
+zip gabriel_delai_onzi_ramalho_9408/gabriel_delai_onzi_ramalho_9408.zip \
+gabriel_delai_onzi_ramalho_9408/*.c gabriel_delai_onzi_ramalho_9408/*.h \
+gabriel_delai_onzi_ramalho_9408/README.md
+```
