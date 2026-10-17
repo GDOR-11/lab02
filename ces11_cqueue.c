@@ -379,6 +379,8 @@ void c11Queue_sort(c11Queue *queue, bool (*compare)(void *, void *)) {
         }
         free(curr_interval);
     }
+
+    c11Stack_free(stack);
 }
 
 // }}}
