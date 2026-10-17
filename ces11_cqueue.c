@@ -7,6 +7,7 @@
 // neovim ≈ vim ⋙ emacs (⋙ resto)
 
 #include "ces11_cqueue.h"
+#include "ces11_dlstack.h"
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdlib.h>
@@ -19,6 +20,98 @@ struct c11Queue {
     size_t end;   // index of the last element + 1
     size_t cap;   // capacity in number of elements
 };
+
+// convenience functions {{{
+
+/**
+ * @brief Convenience function for getting the element at position i in the
+ *        circular buffer of a queue.
+ * @param queue The queue with the element.
+ * @param i The index of the desired element.
+ * @return The element at the i-th position in the queue's data.
+ */
+static inline void *elmtAt(c11Queue *queue, size_t i) {
+    return (char *)queue->data + i * queue->elmt_size;
+}
+
+/**
+ * @brief Convenience function for getting the sucessor of an index in the
+ *        circular buffer of a queue.
+ * @param queue The queue.
+ * @param i The index.
+ * @return The successor of the index.
+ */
+static inline size_t nextIdx(c11Queue *queue, size_t i) {
+    return i == queue->cap - 1 ? 0 : i + 1;
+}
+
+/**
+ * @brief Convenience function for getting the predecessor of an index in the
+ *        circular buffer of a queue.
+ * @param queue The queue.
+ * @param i The index.
+ * @return The successor of the index.
+ */
+static inline size_t prevIdx(c11Queue *queue, size_t i) {
+    return i == 0 ? queue->cap - 1 : i - 1;
+}
+
+/**
+ * @brief Convenience function for getting the index of the front of the queue.
+ * @param queue The queue whose front index will be returned.
+ * @return The index of the front of the queue.
+ */
+static inline size_t lastIndex(c11Queue *queue) {
+    return prevIdx(queue, queue->end);
+}
+
+/**
+ * @brief Convenience function for getting the "data structure index" of an
+ *        element given its memory index (in other words, how many times
+ *        `nextIdx` must be called on `queue->start` to get `i`).
+ * @param queue The queue.
+ * @param i The memory index.
+ * @return The data structure index.
+ */
+static inline size_t distFromStart(c11Queue *queue, size_t i) {
+    return i >= queue->start ? i - queue->start : i + queue->cap - queue->start;
+}
+
+/**
+ * @brief Convenience function for getting the memory index of an
+ *        element given its "data structure index "(a.k.a., how many times
+ *        `nextIdx` must be called on `queue->start` to get `i`).
+ * @param queue The queue.
+ * @param distFromStart The data structure index.
+ * @return The memory index.
+ */
+static inline size_t getIndex(c11Queue *queue, size_t distFromStart) {
+    size_t i = queue->start + distFromStart;
+    return i < queue->cap ? i : i - queue->cap;
+}
+
+/**
+ * @brief Convenience function for swapping the values of the elements at the
+ *        indices i and j of the queue's data.
+ * @param queue The queue whose elements whould be swapped.
+ * @param i The first element.
+ * @param j The second element.
+ */
+static inline void swap(c11Queue *queue, size_t i, size_t j) {
+    char tmp;
+    char *a = elmtAt(queue, i);
+    char *b = elmtAt(queue, j);
+
+    for (size_t byte = 0; byte < queue->elmt_size; byte++, a++, b++) {
+        tmp = *a;
+        *a = *b;
+        *b = tmp;
+    }
+}
+
+// }}}
+
+// library functions {{{
 
 c11Queue *c11Queue_init(size_t element_size) {
     c11Queue *queue = malloc(sizeof(c11Queue));
@@ -47,15 +140,6 @@ void c11Queue_free(c11Queue *queue) {
 bool c11Queue_isEmpty(c11Queue *queue) { return queue->start == queue->end; }
 
 /**
- * @brief Convenience function for getting the index of the front of the queue.
- * @param queue The queue whose front index will be returned.
- * @return The index of the front of the queue.
- */
-static inline size_t lastIndex(c11Queue *queue) {
-    return queue->end == 0 ? queue->cap - 1 : queue->end - 1;
-}
-
-/**
  * @brief Convenience function for making sure start and end never touch.
  *
  * More specifically, after this function is called, it is guaranteed that there
@@ -68,7 +152,7 @@ static inline size_t lastIndex(c11Queue *queue) {
  * @return A boolean which is false if memory allocation failed.
  */
 static bool c11Queue_realloc(c11Queue *queue) {
-    if (queue->start != (queue->end + 1) % queue->cap)
+    if (queue->start != nextIdx(queue, queue->end))
         return true;
 
     void *new_data = malloc(queue->elmt_size * queue->cap * 2);
@@ -78,40 +162,33 @@ static bool c11Queue_realloc(c11Queue *queue) {
     size_t last = lastIndex(queue);
     if (queue->start <= last) {
         size_t size = (last + 1 - queue->start) * queue->elmt_size;
-        memcpy(new_data, (char *)queue->data + queue->start * queue->elmt_size,
-               size);
+        memcpy(new_data, elmtAt(queue, queue->start), size);
     } else {
         size_t start_size = (queue->cap + 1 - queue->start) * queue->elmt_size;
         size_t end_size = queue->end * queue->elmt_size;
-        memcpy(new_data, (char *)queue->data + queue->start * queue->elmt_size,
-               start_size);
+        memcpy(new_data, elmtAt(queue, queue->start), start_size);
         memcpy((char *)new_data + start_size, queue->data, end_size);
     }
 
     free(queue->data);
     queue->data = new_data;
-    queue->end = (queue->end + queue->cap - queue->start) % queue->cap;
+    queue->end = (queue->cap + queue->end - queue->start) % queue->cap;
     queue->start = 0;
     queue->cap *= 2;
 
     return true;
 }
 
-void *c11Queue_front(c11Queue *queue) {
-    return (char *)queue->data + queue->start * queue->elmt_size;
-}
+void *c11Queue_front(c11Queue *queue) { return elmtAt(queue, queue->start); }
 
-void *c11Queue_back(c11Queue *queue) {
-    return (char *)queue->data + lastIndex(queue) * queue->elmt_size;
-}
+void *c11Queue_back(c11Queue *queue) { return elmtAt(queue, lastIndex(queue)); }
 
 void *c11Queue_frontCopy(c11Queue *queue) {
     void *copy = malloc(queue->elmt_size);
     if (copy == NULL)
         return NULL;
 
-    memcpy(copy, (char *)queue->data + queue->start * queue->elmt_size,
-           queue->elmt_size);
+    memcpy(copy, elmtAt(queue, queue->start), queue->elmt_size);
     return copy;
 }
 
@@ -120,8 +197,7 @@ void *c11Queue_backCopy(c11Queue *queue) {
     if (copy == NULL)
         return NULL;
 
-    memcpy(copy, (char *)queue->data + lastIndex(queue) * queue->elmt_size,
-           queue->elmt_size);
+    memcpy(copy, elmtAt(queue, lastIndex(queue)), queue->elmt_size);
     return copy;
 }
 
@@ -129,7 +205,7 @@ void *c11Queue_push(c11Queue *queue, void *element) {
     if (!c11Queue_realloc(queue))
         return NULL;
 
-    void *new_elmt = (char *)queue->data + queue->end * queue->elmt_size;
+    void *new_elmt = elmtAt(queue, queue->end);
     memcpy(new_elmt, element, queue->elmt_size);
     queue->end++;
     if (queue->end == queue->cap)
@@ -154,9 +230,155 @@ void *c11Queue_popReturn(c11Queue *queue) {
 }
 
 void c11Queue_forEach(c11Queue *queue, void (*function)(void *, size_t)) {
-    for (size_t i = queue->start, index = 0; i != queue->end; i++, index++) {
-        if (i == queue->cap)
-            i = 0;
-        function((char *)queue->data + i * queue->elmt_size, index);
+    size_t index = 0;
+    for (size_t i = queue->start; i != queue->end; i = nextIdx(queue, i)) {
+        function(elmtAt(queue, i), index);
+        index++;
     }
 }
+
+// }}}
+
+// fallback heapsort {{{
+
+// if you're curious, C11QH stands for CES-11 Queue Heapsort
+#define LCHILD(i) (getIndex(queue, distFromStart(queue, (i)) * 2 + 1))
+#define RCHILD(i) (getIndex(queue, distFromStart(queue, (i)) * 2 + 2))
+#define PARENT(i) (getIndex(queue, (distFromStart(queue, (i)) - 1) / 2))
+
+static inline void siftUp(c11Queue *queue, bool (*compare)(void *, void *),
+                          size_t end) {
+    size_t pos = end;
+    if (pos == queue->start)
+        return;
+
+    size_t parent = PARENT(pos);
+    while (compare(elmtAt(queue, parent), elmtAt(queue, pos))) {
+        swap(queue, pos, parent);
+        pos = parent;
+        if (pos == queue->start)
+            break;
+
+        parent = PARENT(pos);
+    }
+}
+
+static inline void siftDown(c11Queue *queue, bool (*compare)(void *, void *),
+                            size_t len) {
+    size_t pos = queue->start;
+    // the loop ends when pos is greater than (or equal to) all its children.
+    while (true) {
+        if (2 * distFromStart(queue, pos) + 1 >= len)
+            break;
+
+        size_t largestChild;
+        if (2 * distFromStart(queue, pos) + 2 == len) {
+            largestChild = LCHILD(pos);
+        } else {
+            size_t lchild = LCHILD(pos);
+            size_t rchild = RCHILD(pos);
+            largestChild = compare(elmtAt(queue, lchild), elmtAt(queue, rchild))
+                               ? rchild
+                               : lchild;
+        }
+
+        // if pos isn't smaller than the largest child, we're done.
+        if (!compare(elmtAt(queue, pos), elmtAt(queue, largestChild)))
+            break;
+
+        swap(queue, pos, largestChild);
+        pos = largestChild;
+    }
+}
+
+static inline void c11Queue_fallbackSort(c11Queue *queue,
+                                         bool (*compare)(void *, void *)) {
+    // HEAPIFY
+    for (size_t i = queue->start + 1; i != queue->end; i = nextIdx(queue, i)) {
+        // start..i is a valid heap here.
+        // we extend it to start..=i and fix it via a sift up.
+        siftUp(queue, compare, i);
+    }
+
+    // UNHEAPIFY (yes, I just made this name up, and you can't stop me)
+    size_t end = prevIdx(queue, queue->end);
+    while (end != queue->start) {
+        // start..=end is a valid heap here.
+        // swap the head with end and sift down the new head, leaving us with a
+        // valid heap in start..end and the largest value of start..=end at end.
+        swap(queue, queue->start, end);
+        siftDown(queue, compare, distFromStart(queue, end));
+
+        end = prevIdx(queue, end);
+    }
+}
+
+// }}}
+
+// quicksort {{{
+
+typedef struct {
+    size_t start;
+    size_t end;
+} QSInterval;
+
+/**
+ * @brief Convenience function that reorders the interval such that all elements
+ *        before the pivot are smaller than it and vice-versa.
+ * @param queue The queue.
+ * @param interval The interval to partition.
+ * @param compare The comparison function (true iff a<b).
+ * @return The index of the pivot.
+ */
+static inline size_t partition(c11Queue *queue, QSInterval interval,
+                               bool (*compare)(void *, void *)) {
+    size_t pivotChoice = interval.end;
+    void *pivot = elmtAt(queue, pivotChoice);
+    size_t index = interval.start;
+    for (size_t i = interval.start; i != interval.end; i = nextIdx(queue, i)) {
+        if (compare(elmtAt(queue, i), pivot)) {
+            swap(queue, i, index);
+            index++;
+        }
+    }
+    swap(queue, index, pivotChoice);
+    return index;
+}
+
+void c11Queue_sort(c11Queue *queue, bool (*compare)(void *, void *)) {
+    /** @brief stack of (potential) intervals left to sort */
+    c11Stack *stack = c11Stack_init(sizeof(QSInterval));
+    if (stack == NULL) {
+        c11Queue_fallbackSort(queue, compare);
+        return;
+    }
+
+    if (!c11Stack_push(stack,
+                       &((QSInterval){queue->start, lastIndex(queue)}))) {
+        c11Stack_free(stack);
+        c11Queue_fallbackSort(queue, compare);
+        return;
+    }
+
+    while (!c11Stack_isEmpty(stack)) {
+        QSInterval *curr_interval = c11Stack_popReturn(stack);
+        if (curr_interval->end < curr_interval->start + 1) {
+            free(curr_interval);
+            continue;
+        }
+
+        size_t pivot = partition(queue, *curr_interval, compare);
+        if (!c11Stack_push(stack,
+                           &((QSInterval){curr_interval->start, pivot - 1})) ||
+            !c11Stack_push(stack,
+                           &((QSInterval){pivot + 1, curr_interval->end}))) {
+            c11Stack_free(stack);
+            free(curr_interval);
+            c11Queue_fallbackSort(queue, compare);
+            return;
+        }
+        free(curr_interval);
+    }
+}
+
+// }}}

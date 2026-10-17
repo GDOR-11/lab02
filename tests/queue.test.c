@@ -1,7 +1,26 @@
 #include "../ces11_cqueue.h"
 #include <assert.h>
 #include <stdbool.h>
+#include <stddef.h>
+#include <stdio.h>
 #include <stdlib.h>
+
+// c11Stack mock {{{
+/*
+
+#include "../ces11_dlstack.h"
+
+c11Stack *c11Stack_init([[maybe_unused]] size_t element_size) { return NULL; }
+bool c11Stack_push([[maybe_unused]] c11Stack *stack,
+                   [[maybe_unused]] void *elmt) {
+    return false;
+}
+void c11Stack_free([[maybe_unused]] c11Stack *stack) {}
+bool c11Stack_isEmpty([[maybe_unused]] c11Stack *stack) { return true; }
+void *c11Stack_popReturn([[maybe_unused]] c11Stack *stack) { return NULL; }
+
+*/
+// }}}
 
 bool processed[1000] = {};
 
@@ -10,6 +29,8 @@ void process(void *ptr, size_t i) {
     assert(*(int *)ptr == (int)i * 2);
     *(int *)ptr *= 2;
 }
+
+bool compare(void *a, void *b) { return *(int *)b < *(int *)a; }
 
 int main(void) {
     c11Queue *queue = c11Queue_init(sizeof(int));
@@ -48,17 +69,33 @@ int main(void) {
         assert(*(int *)c11Queue_front(queue) == (i + 1) * 4);
         assert(*(int *)c11Queue_back(queue) == 999 * 4);
     }
-    for (int i = 500; i < 1000; i++) {
+
+    c11Queue_sort(queue, compare);
+
+    for (int i = 999; i >= 500; i--) {
         int prev_front = *(int *)c11Queue_front(queue);
         int *elmt = c11Queue_popReturn(queue);
         assert(*elmt == prev_front);
-        if (i != 999) {
-            assert(*(int *)c11Queue_front(queue) == (i + 1) * 4);
-            assert(*(int *)c11Queue_back(queue) == 999 * 4);
+        if (i != 500) {
+            assert(*(int *)c11Queue_front(queue) == (i - 1) * 4);
+            assert(*(int *)c11Queue_back(queue) == 500 * 4);
             assert(!c11Queue_isEmpty(queue));
         } else {
             assert(c11Queue_isEmpty(queue));
         }
+        free(elmt);
+    }
+
+#define LEN 10
+    int arr[LEN] = {8, 4, 6, 1, 5, 3, 6, 3, 7, 9};
+    int sorted[LEN] = {9, 8, 7, 6, 6, 5, 4, 3, 3, 1};
+    for (int i = 0; i < LEN; i++) {
+        c11Queue_push(queue, &arr[i]);
+    }
+    c11Queue_sort(queue, compare);
+    for (int i = 0; i < LEN; i++) {
+        int *elmt = (int *)c11Queue_popReturn(queue);
+        assert(*elmt == sorted[i]);
         free(elmt);
     }
 

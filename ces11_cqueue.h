@@ -134,7 +134,7 @@ void c11Queue_pop(c11Queue *queue);
 void *c11Queue_popReturn(c11Queue *queue);
 
 /**
- * @brief Exetues a given function for each element of the queue.
+ * @brief Executes a given function for each element of the queue.
  *
  * The parameters to the function are a pointer to the current element and its
  * position in the queue (a.k.a. its index). The given pointer doesn't own its
@@ -147,5 +147,12 @@ void *c11Queue_popReturn(c11Queue *queue);
  * @param function The code to be executed for each element.
  */
 void c11Queue_forEach(c11Queue *queue, void (*function)(void *, size_t));
+
+/**
+ * @brief Sorts the items in the queue, so that the smallest get popped first.
+ * @param queue The queue to be sorted.
+ * @param compare The comparison function, which should return true if a<b.
+ */
+void c11Queue_sort(c11Queue *queue, bool (*compare)(void *, void *));
 
 #endif
