@@ -21,7 +21,7 @@ struct c11Queue {
     size_t cap;   // capacity in number of elements
 };
 
-// convenience functions {{{
+// common convenience functions {{{
 
 /**
  * @brief Convenience function for getting the element at position i in the
@@ -241,33 +241,51 @@ void c11Queue_forEach(c11Queue *queue, void (*function)(void *, size_t)) {
 
 // fallback heapsort {{{
 
-// if you're curious, C11QH stands for CES-11 Queue Heapsort
+// to avoid things breaking in the future, avoid using these macros outside of
+// the intended range (in other words, when the desired node doesn't exist).
 #define LCHILD(i) (getIndex(queue, distFromStart(queue, (i)) * 2 + 1))
 #define RCHILD(i) (getIndex(queue, distFromStart(queue, (i)) * 2 + 2))
 #define PARENT(i) (getIndex(queue, (distFromStart(queue, (i)) - 1) / 2))
 
+/**
+ * @brief Convenience function that fixes a heap in `queue->start..=end` which
+ *        is possibly broken only at `end`.
+ * @param queue The circular queue in which the heap resides.
+ * @param compare The comparison function between elements of the queue.
+ * @param end The index of the end of the heap in the circular queue.
+ */
 static inline void siftUp(c11Queue *queue, bool (*compare)(void *, void *),
                           size_t end) {
     size_t pos = end;
     if (pos == queue->start)
         return;
-
     size_t parent = PARENT(pos);
+
+    // swap pos with its parent until it satiesfies the heap property.
     while (compare(elmtAt(queue, parent), elmtAt(queue, pos))) {
         swap(queue, pos, parent);
+
         pos = parent;
         if (pos == queue->start)
             break;
-
         parent = PARENT(pos);
     }
 }
 
+/**
+ * @brief Convenience function that fixes a heap in
+ *        `queue->start..queue->start + len` which is possibly broken only at
+ *        `queue->start`.
+ * @param queue The circular queue in which the heap resides.
+ * @param compare The comparison function between elements of the queue.
+ * @param len The length of the heap in the circular queue.
+ */
 static inline void siftDown(c11Queue *queue, bool (*compare)(void *, void *),
                             size_t len) {
     size_t pos = queue->start;
     // the loop ends when pos is greater than (or equal to) all its children.
     while (true) {
+        // vacuous truth, my beloved.
         if (2 * distFromStart(queue, pos) + 1 >= len)
             break;
 
@@ -291,7 +309,13 @@ static inline void siftDown(c11Queue *queue, bool (*compare)(void *, void *),
     }
 }
 
-static inline void c11Queue_fallbackSort(c11Queue *queue,
+/**
+ * @brief Convenience function that sorts the items in a queue without memory
+ *        allocations or other failure points.
+ * @param queue The queue to be sorted.
+ * @param compare The comparison function, which should return true if a<b.
+ */
+static inline void fallbackSort(c11Queue *queue,
                                          bool (*compare)(void *, void *)) {
     // HEAPIFY
     for (size_t i = queue->start + 1; i != queue->end; i = nextIdx(queue, i)) {
@@ -317,6 +341,9 @@ static inline void c11Queue_fallbackSort(c11Queue *queue,
 
 // quicksort {{{
 
+/**
+ * @brief Data structure that describes the interval `start..=end` in a queue.
+ */
 typedef struct {
     size_t start;
     size_t end;
@@ -349,14 +376,14 @@ void c11Queue_sort(c11Queue *queue, bool (*compare)(void *, void *)) {
     /** @brief stack of (potential) intervals left to sort */
     c11Stack *stack = c11Stack_init(sizeof(QSInterval));
     if (stack == NULL) {
-        c11Queue_fallbackSort(queue, compare);
+        fallbackSort(queue, compare);
         return;
     }
 
     if (!c11Stack_push(stack,
                        &((QSInterval){queue->start, lastIndex(queue)}))) {
         c11Stack_free(stack);
-        c11Queue_fallbackSort(queue, compare);
+        fallbackSort(queue, compare);
         return;
     }
 
@@ -374,7 +401,7 @@ void c11Queue_sort(c11Queue *queue, bool (*compare)(void *, void *)) {
                            &((QSInterval){pivot + 1, curr_interval->end}))) {
             c11Stack_free(stack);
             free(curr_interval);
-            c11Queue_fallbackSort(queue, compare);
+            fallbackSort(queue, compare);
             return;
         }
         free(curr_interval);

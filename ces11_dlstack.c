@@ -12,6 +12,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+// node {{{
+
 /**
  * @brief A node in a c11Stack, which holds a pointer to its data and may hold a
  *        pointer to the next node.
@@ -55,6 +57,8 @@ static void freeNode(c11StackNode *node) {
     free(node->data);
     free(node);
 }
+
+// }}}
 
 struct c11Stack {
     size_t elmt_size;
@@ -136,7 +140,21 @@ void *c11Stack_popReturn(c11Stack *stack) {
     return data;
 }
 
-static void c11Stack_slowForEach(c11Stack *stack,
+/**
+ * @brief Convenience function that exetues a given function for each element of
+ *        a stack, without memory allocations or other failure points.
+ *
+ * The parameters to the function are a pointer to the current element and its
+ * position in the stack (a.k.a. its index). The given pointer doesn't own its
+ * data, therefore do not free it.
+ *
+ * This function can be used to modify the values in the stack by modifying the
+ * data behind the pointer.
+ *
+ * @param stack The stack over which to iterate.
+ * @param function The code to be executed for each element.
+ */
+static void fallbackForEach(c11Stack *stack,
                                  void (*function)(void *, size_t)) {
     if (c11Stack_isEmpty(stack))
         return;
@@ -162,14 +180,14 @@ static void c11Stack_slowForEach(c11Stack *stack,
 void c11Stack_forEach(c11Stack *stack, void (*function)(void *, size_t)) {
     c11Stack *aux = c11Stack_init(sizeof(void *));
     if (aux == NULL) {
-        c11Stack_slowForEach(stack, function);
+        fallbackForEach(stack, function);
         return;
     }
 
     for (c11StackNode *node = stack->first; node != NULL; node = node->next) {
         if (!c11Stack_push(aux, &node->data)) {
             c11Stack_free(aux);
-            c11Stack_slowForEach(stack, function);
+            fallbackForEach(stack, function);
             return;
         }
     }
