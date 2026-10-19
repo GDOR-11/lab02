@@ -13,6 +13,5 @@ o comando usado para criar o arquivo zip foi:
 
 ```
 zip gabriel_delai_onzi_ramalho_9408/gabriel_delai_onzi_ramalho_9408.zip \
-gabriel_delai_onzi_ramalho_9408/*.c gabriel_delai_onzi_ramalho_9408/*.h \
-gabriel_delai_onzi_ramalho_9408/README.md
+gabriel_delai_onzi_ramalho_9408/*.{c,h,md}
 ```
