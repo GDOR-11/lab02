@@ -236,22 +236,22 @@ void c11Stack_sort(c11Stack *stack, bool (*compare)(void *, void *)) {
     c11StackNode *rightPointer = rightStack->first;
     c11StackNode *lastSorted;
 
-    if (compare(leftPointer->data, rightPointer->data)) {
-        lastSorted = leftPointer;
-        leftPointer = leftPointer->next;
-        // stack->first already points to the correct node here.
-    } else {
+    if (compare(rightPointer->data, leftPointer->data)) {
         lastSorted = rightPointer;
         rightPointer = rightPointer->next;
         stack->first = rightStack->first;
+    } else {
+        lastSorted = leftPointer;
+        leftPointer = leftPointer->next;
+        // stack->first already points to the correct node here.
     }
 
     // 2: advance through both lists, appending the smallest non-sorted node to
     //    the sorted segment.
     while (leftPointer != NULL && rightPointer != NULL) {
         c11StackNode **nextPointer =
-            compare(leftPointer->data, rightPointer->data) ? &leftPointer
-                                                           : &rightPointer;
+            compare(rightPointer->data, leftPointer->data) ? &rightPointer
+                                                           : &leftPointer;
         lastSorted->next = *nextPointer;
         lastSorted = *nextPointer;
         *nextPointer = (*nextPointer)->next;
