@@ -1,3 +1,11 @@
+// Arquivo: ces11_cqueue.c
+//
+// [CES-11] T30.4: Lab03
+// Gabriel Delai Onzi Ramalho
+// 9408
+//
+// neovim ≈ vim ⋙ emacs (⋙ resto)
+
 const char ASCII_ART_1[] = "      /\\                  |\\      \n"
                            "     / |\\                 | \\     \n"
                            "    /  | \\                |  \\    \n"
