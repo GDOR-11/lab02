@@ -316,7 +316,7 @@ static inline void siftDown(c11Queue *queue, bool (*compare)(void *, void *),
  * @param compare The comparison function, which should return true if a<b.
  */
 static inline void fallbackSort(c11Queue *queue,
-                                         bool (*compare)(void *, void *)) {
+                                bool (*compare)(void *, void *)) {
     // HEAPIFY
     for (size_t i = queue->start + 1; i != queue->end; i = nextIdx(queue, i)) {
         // start..i is a valid heap here.
@@ -342,7 +342,7 @@ static inline void fallbackSort(c11Queue *queue,
 // quicksort {{{
 
 /**
- * @brief Data structure that describes the interval `start..=end` in a queue.
+ * @brief Data structure that describes the interval `start..end` in a queue.
  */
 typedef struct {
     size_t start;
@@ -359,16 +359,17 @@ typedef struct {
  */
 static inline size_t partition(c11Queue *queue, QSInterval interval,
                                bool (*compare)(void *, void *)) {
-    size_t pivotChoice = interval.end;
-    void *pivot = elmtAt(queue, pivotChoice);
+    size_t lastElmt = prevIdx(queue, interval.end);
+    void *pivot = elmtAt(queue, lastElmt);
     size_t index = interval.start;
-    for (size_t i = interval.start; i != interval.end; i = nextIdx(queue, i)) {
+
+    for (size_t i = interval.start; i != lastElmt; i = nextIdx(queue, i)) {
         if (compare(elmtAt(queue, i), pivot)) {
             swap(queue, i, index);
             index++;
         }
     }
-    swap(queue, index, pivotChoice);
+    swap(queue, index, lastElmt);
     return index;
 }
 
@@ -380,31 +381,31 @@ void c11Queue_sort(c11Queue *queue, bool (*compare)(void *, void *)) {
         return;
     }
 
-    if (!c11Stack_push(stack,
-                       &((QSInterval){queue->start, lastIndex(queue)}))) {
+    if (!c11Stack_push(stack, &((QSInterval){queue->start, queue->end}))) {
         c11Stack_free(stack);
         fallbackSort(queue, compare);
         return;
     }
 
     while (!c11Stack_isEmpty(stack)) {
-        QSInterval *curr_interval = c11Stack_popReturn(stack);
-        if (curr_interval->end < curr_interval->start + 1) {
-            free(curr_interval);
+        QSInterval *interval = c11Stack_popReturn(stack);
+        if (distFromStart(queue, interval->end) -
+                distFromStart(queue, interval->start) <=
+            1) {
+            free(interval);
             continue;
         }
 
-        size_t pivot = partition(queue, *curr_interval, compare);
-        if (!c11Stack_push(stack,
-                           &((QSInterval){curr_interval->start, pivot - 1})) ||
-            !c11Stack_push(stack,
-                           &((QSInterval){pivot + 1, curr_interval->end}))) {
+        size_t pivot = partition(queue, *interval, compare);
+        if (!c11Stack_push(stack, &((QSInterval){interval->start, pivot})) ||
+            !c11Stack_push(
+                stack, &((QSInterval){nextIdx(queue, pivot), interval->end}))) {
             c11Stack_free(stack);
-            free(curr_interval);
+            free(interval);
             fallbackSort(queue, compare);
             return;
         }
-        free(curr_interval);
+        free(interval);
     }
 
     c11Stack_free(stack);
