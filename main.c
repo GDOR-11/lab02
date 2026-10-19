@@ -134,6 +134,19 @@ int main(int argc, char *argv[]) {
             break;
         case VILLAGER:
             PC_sortInventories(pc);
+            char *weaponsStr = PC_weaponsToStr(pc);
+            if (weaponsStr == NULL) {
+                fprintf(stderr, "Out of memory.\n");
+                exit_status = EXIT_FAILURE;
+                goto cleanup_and_exit;
+            }
+            if (fprintf(output, "%s\n", weaponsStr) < 0) {
+                fprintf(stderr,
+                        "Error while writing to the file \"%s\". (%s)\n",
+                        output_filename, strerror(errno));
+                exit_status = EXIT_FAILURE;
+                goto cleanup_and_exit;
+            }
             break;
         }
     }

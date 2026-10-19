@@ -32,7 +32,7 @@ static ReadItemResult readItemError(FILE *file, long original_offset) {
 
         exit(EXIT_FAILURE);
     }
-    return (ReadItemResult){false};
+    return (ReadItemResult){.success = false};
 }
 
 ReadItemResult readItem(FILE *file) {
@@ -66,7 +66,7 @@ ReadItemResult readItem(FILE *file) {
     return (ReadItemResult){true, item};
 }
 
-static char *itemTypeToStr(ItemType type) {
+[[maybe_unused]] static char *itemTypeToStr(ItemType type) {
     char *str = malloc(9 * sizeof(char));
     if (str == NULL)
         return NULL;
@@ -79,6 +79,8 @@ static char *itemTypeToStr(ItemType type) {
     return NULL;
 }
 
+// yes, I invented some logic, the requirements only specified the output for
+// weapons.
 char *itemToStr(Item item) {
     // since item->value and item->durability can't be simultaneously different
     // than -1, if they're both 0 the item is uninitialized.
@@ -87,13 +89,11 @@ char *itemToStr(Item item) {
         if (str == NULL)
             return NULL;
 
-        strcpy(str, "{}");
-        return str;
-    } else {
-        char *typeStr = itemTypeToStr(item.type);
-        char *str = saprintf("{%s %s %d %d}", typeStr, item.name, item.value,
-                             item.durability);
-        free(typeStr);
+        strcpy(str, "[]");
         return str;
     }
+
+    int numericalValue = item.type == WEAPON ? item.durability : item.value;
+    char *str = saprintf("[%d, %s]", numericalValue, item.name);
+    return str;
 }

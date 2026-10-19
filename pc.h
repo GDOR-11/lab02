@@ -69,4 +69,12 @@ bool PC_equipItem(PC *pc, Item item);
  */
 void PC_sortInventories(PC *pc);
 
+/**
+ * @brief Creates a user-readable string with all the weapons in the PC's
+ *        inventory, returning NULL on allocation failure.
+ * @param pc The playable character.
+ * @return The user-readable string associated with the PC's weapons.
+ */
+char *PC_weaponsToStr(PC *pc);
+
 #endif

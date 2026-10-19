@@ -45,7 +45,7 @@ static ReadNpcTypeResult readNpcTypeError(FILE *file, long original_offset) {
 
         exit(EXIT_FAILURE);
     }
-    return (ReadNpcTypeResult){false};
+    return (ReadNpcTypeResult){.success = false};
 }
 
 /**
@@ -120,7 +120,7 @@ static ReadNpcResult readNpcError(FILE *file, long original_offset) {
 
         exit(EXIT_FAILURE);
     }
-    return (ReadNpcResult){false};
+    return (ReadNpcResult){.success = false};
 }
 
 /**

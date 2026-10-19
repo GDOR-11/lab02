@@ -106,8 +106,23 @@ static bool compareLoots(void *a, void *b) {
     return itemB->value < itemA->value;
 }
 
-#include <stdio.h>
 void PC_sortInventories(PC *pc) {
     c11Queue_sort(pc->weapons, compareWeapons);
     c11Stack_sort(pc->backpack, compareLoots);
+}
+
+static void *appendItem(void *ptr, void *acc) {
+    return srprintf((char *)acc, " %s", itemToStr(*(Item *)ptr));
+}
+
+char *PC_weaponsToStr(PC *pc) {
+    char *str = malloc(5 * sizeof(char));
+    strcpy(str, "****");
+    C11QFailsafeReduceResult result =
+        c11Queue_failsafeReduce(pc->weapons, appendItem, str);
+    if (!result.success) {
+        free(result.finalValue);
+        return NULL;
+    }
+    return result.finalValue;
 }
