@@ -59,7 +59,8 @@ int main(void) {
     }
 
     initialValue = 999;
-    C11SFailsafeReduceResult result = c11Stack_failsafeReduce(stack, evilProcess, &initialValue);
+    C11SFailsafeReduceResult result =
+        c11Stack_failsafeReduce(stack, evilProcess, &initialValue);
     assert(!result.success);
     assert(result.finalValue == &initialValue);
     assert(*(int *)result.finalValue == 500);
