@@ -63,4 +63,10 @@ char *PC_toStr(PC *pc);
  */
 bool PC_equipItem(PC *pc, Item item);
 
+/**
+ * @brief Sorts the items in the PC's inventories.
+ * @param pc The playble character whose inventories will be sorted.
+ */
+void PC_sortInventories(PC *pc);
+
 #endif

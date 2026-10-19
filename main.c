@@ -133,6 +133,7 @@ int main(int argc, char *argv[]) {
             sellToMerchant(pc, &npc);
             break;
         case VILLAGER:
+            PC_sortInventories(pc);
             break;
         }
     }

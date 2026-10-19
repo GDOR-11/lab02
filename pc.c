@@ -78,3 +78,36 @@ bool PC_equipItem(PC *pc, Item item) {
     else
         return c11Queue_push(pc->weapons, &item) != NULL;
 }
+
+/**
+ * @brief The comparison function used to sort the weapons of the player.
+ * @param a A pointer to the first weapon.
+ * @param b A pointer to the second weapon.
+ * @return bool Wether a should come strictly before b.
+ */
+static bool compareWeapons(void *a, void *b) {
+    Item *itemA = (Item *)a;
+    Item *itemB = (Item *)b;
+    if (itemA->durability != itemB->durability)
+        return itemA->durability < itemB->durability;
+    else
+        return strcmp(itemA->name, itemB->name) < 0;
+}
+
+/**
+ * @brief The comparison function used to sort the backpack of the player.
+ * @param a A pointer to the first loot.
+ * @param b A pointer to the second loot.
+ * @return bool Wether a should come strictly before b.
+ */
+static bool compareLoots(void *a, void *b) {
+    Item *itemA = (Item *)a;
+    Item *itemB = (Item *)b;
+    return itemB->value < itemA->value;
+}
+
+#include <stdio.h>
+void PC_sortInventories(PC *pc) {
+    c11Queue_sort(pc->weapons, compareWeapons);
+    c11Stack_sort(pc->backpack, compareLoots);
+}
