@@ -142,6 +142,28 @@ void *c11Stack_popReturn(c11Stack *stack);
 void *c11Stack_reduce(c11Stack *stack, void *(*function)(void *, void *),
                       void *initialValue);
 
+typedef struct {
+    bool success;
+    void *finalValue;
+} C11SFailsafeReduceResult;
+
+/**
+ * @brief Same as `c11Stack_reduce`, except this one accepts failure logic for
+ *        the reducer function.
+ *
+ * Should the reducer return NULL, this function will return an unsuccessful
+ * result with the last non-NULL value. Otherwise, it behaves exactly like
+ * `c11Stack_reduce`, but with a more complicated return type.
+ *
+ * @param stack The stack over which to iterate.
+ * @param function The code to be executed for each element.
+ * @param initialValue The initial value of the accumulator.
+ * @return A result with the final value of the accumulator.
+ */
+C11SFailsafeReduceResult
+c11Stack_failsafeReduce(c11Stack *stack, void *(*function)(void *, void *),
+                        void *initialValue);
+
 /**
  * @brief Sorts the items in the stack, so that the smallest get popped first.
  * @param stack The stack to be sorted.

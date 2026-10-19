@@ -32,6 +32,17 @@ void *process(void *ptr, void *acc) {
     return acc;
 }
 
+void *evilProcess(void *ptr, void *acc) {
+    int i = *(int *)acc;
+    if (i == 500)
+        return NULL;
+    processed[i] = false;
+    assert(*(int *)ptr == i * 4);
+    *(int *)ptr *= 2;
+    (*(int *)acc)++;
+    return acc;
+}
+
 bool compare(void *a, void *b) { return *(int *)b < *(int *)a; }
 
 int main(void) {
@@ -68,12 +79,23 @@ int main(void) {
         assert(processed[i]);
     }
 
-    for (int i = 0; i < 500; i++) {
+    initialValue = 0;
+    C11QFailsafeReduceResult result =
+        c11Queue_failsafeReduce(queue, evilProcess, &initialValue);
+    assert(!result.success);
+    assert(result.finalValue == &initialValue);
+    assert(*(int *)result.finalValue == 500);
+    for (int i = 0; i < 1000; i++) {
+        assert(processed[i] == (i >= 500));
+    }
+
+    for (int i = 0; i < 499; i++) {
         c11Queue_pop(queue);
         assert(!c11Queue_isEmpty(queue));
-        assert(*(int *)c11Queue_front(queue) == (i + 1) * 4);
+        assert(*(int *)c11Queue_front(queue) == (i + 1) * 8);
         assert(*(int *)c11Queue_back(queue) == 999 * 4);
     }
+    c11Queue_pop(queue);
 
     c11Queue_sort(queue, compare);
 

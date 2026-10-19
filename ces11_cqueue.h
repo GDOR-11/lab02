@@ -157,6 +157,28 @@ void *c11Queue_popReturn(c11Queue *queue);
 void *c11Queue_reduce(c11Queue *queue, void *(*function)(void *, void *),
                       void *initialValue);
 
+typedef struct {
+    bool success;
+    void *finalValue;
+} C11QFailsafeReduceResult;
+
+/**
+ * @brief Same as `c11Queue_reduce`, except this one accepts failure logic for
+ *        the reducer function.
+ *
+ * Should the reducer return NULL, this function will return an unsuccessful
+ * result with the last non-NULL value. Otherwise, it behaves exactly like
+ * `c11Queue_reduce`, but with a more complicated return type.
+ *
+ * @param queue The queue over which to iterate.
+ * @param function The code to be executed for each element.
+ * @param initialValue The initial value of the accumulator.
+ * @return A result with the final value of the accumulator.
+ */
+C11QFailsafeReduceResult
+c11Queue_failsafeReduce(c11Queue *queue, void *(*function)(void *, void *),
+                        void *initialValue);
+
 /**
  * @brief Sorts the items in the queue, so that the smallest get popped first.
  * @param queue The queue to be sorted.
