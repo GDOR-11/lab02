@@ -133,4 +133,11 @@ void *c11Stack_popReturn(c11Stack *stack);
  */
 void c11Stack_forEach(c11Stack *stack, void (*function)(void *, size_t));
 
+/**
+ * @brief Sorts the items in the stack, so that the smallest get popped first.
+ * @param stack The stack to be sorted.
+ * @param compare The comparison function, which should return true if a<b.
+ */
+void c11Stack_sort(c11Stack *stack, bool (*compare)(void *, void *));
+
 #endif

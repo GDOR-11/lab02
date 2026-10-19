@@ -58,6 +58,7 @@ static void freeNode(c11StackNode *node) {
 
 struct c11Stack {
     size_t elmt_size;
+    size_t size;
     struct c11StackNode *first;
 };
 
@@ -67,6 +68,7 @@ c11Stack *c11Stack_init(size_t element_size) {
         return NULL;
 
     stack->elmt_size = element_size;
+    stack->size = 0;
     stack->first = NULL;
     return stack;
 }
@@ -81,7 +83,7 @@ void c11Stack_free(c11Stack *stack) {
     free(stack);
 }
 
-bool c11Stack_isEmpty(c11Stack *stack) { return stack->first == NULL; }
+bool c11Stack_isEmpty(c11Stack *stack) { return stack->size == 0; }
 
 void *c11Stack_top(c11Stack *stack) { return stack->first->data; }
 
@@ -99,6 +101,7 @@ bool c11Stack_movePush(c11Stack *stack, void *element) {
     if (new == NULL)
         return false;
 
+    stack->size++;
     stack->first = new;
     return true;
 }
@@ -119,12 +122,14 @@ bool c11Stack_push(c11Stack *stack, void *element) {
 
 void c11Stack_pop(c11Stack *stack) {
     c11StackNode *first = stack->first;
+    stack->size--;
     stack->first = first->next;
     freeNode(first);
 }
 
 void *c11Stack_popReturn(c11Stack *stack) {
     c11StackNode *first = stack->first;
+    stack->size--;
     stack->first = first->next;
     void *data = first->data;
     free(first);
@@ -176,4 +181,67 @@ void c11Stack_forEach(c11Stack *stack, void (*function)(void *, size_t)) {
     }
 
     c11Stack_free(aux);
+}
+
+void c11Stack_sort(c11Stack *stack, bool (*compare)(void *, void *)) {
+    if (stack->size <= 1)
+        return;
+
+    // A: cut off the right half
+
+    size_t newSize = stack->size / 2;
+
+    // 1: find the new end of the stack.
+    c11StackNode *lastLeftNode = stack->first;
+    for (size_t i = 0; i < newSize - 1; i++)
+        lastLeftNode = lastLeftNode->next;
+
+    // 2: create the new cut-off stack
+    c11Stack _rightStack;
+    c11Stack *rightStack = &_rightStack;
+    rightStack->elmt_size = stack->elmt_size;
+    rightStack->size = stack->size - newSize;
+    rightStack->first = lastLeftNode->next;
+
+    // 3: fix the original stack
+    stack->size = newSize;
+    lastLeftNode->next = NULL;
+
+    // B: sort both parts separately
+    c11Stack_sort(stack, compare);
+    c11Stack_sort(rightStack, compare);
+
+    // C: join the right half back
+
+    // 1: initialize the pointers to valid positions.
+    c11StackNode *leftPointer = stack->first;
+    c11StackNode *rightPointer = rightStack->first;
+    c11StackNode *lastSorted;
+
+    if (compare(leftPointer->data, rightPointer->data)) {
+        lastSorted = leftPointer;
+        leftPointer = leftPointer->next;
+        // stack->first already points to the correct node here.
+    } else {
+        lastSorted = rightPointer;
+        rightPointer = rightPointer->next;
+        stack->first = rightStack->first;
+    }
+
+    // 2: advance through both lists, appending the smallest non-sorted node to
+    //    the sorted segment.
+    while (leftPointer != NULL && rightPointer != NULL) {
+        c11StackNode **nextPointer =
+            compare(leftPointer->data, rightPointer->data) ? &leftPointer
+                                                           : &rightPointer;
+        lastSorted->next = *nextPointer;
+        lastSorted = *nextPointer;
+        *nextPointer = (*nextPointer)->next;
+    }
+
+    // 3: once one of the lists is done, append the rest of the other one.
+    lastSorted->next = leftPointer != NULL ? leftPointer : rightPointer;
+
+    // 4: fix the size of the stack
+    stack->size += rightStack->size;
 }
