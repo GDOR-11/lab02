@@ -141,12 +141,14 @@ int main(int argc, char *argv[]) {
                 goto cleanup_and_exit;
             }
             if (fprintf(output, "%s\n", weaponsStr) < 0) {
+                free(weaponsStr);
                 fprintf(stderr,
                         "Error while writing to the file \"%s\". (%s)\n",
                         output_filename, strerror(errno));
                 exit_status = EXIT_FAILURE;
                 goto cleanup_and_exit;
             }
+            free(weaponsStr);
             break;
         }
     }

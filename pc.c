@@ -112,7 +112,10 @@ void PC_sortInventories(PC *pc) {
 }
 
 static void *appendItem(void *ptr, void *acc) {
-    return srprintf((char *)acc, " %s", itemToStr(*(Item *)ptr));
+    char *itemStr = itemToStr(*(Item *)ptr);
+    char *newStr = srprintf((char *)acc, " %s", itemStr);
+    free(itemStr);
+    return newStr;
 }
 
 char *PC_weaponsToStr(PC *pc) {
