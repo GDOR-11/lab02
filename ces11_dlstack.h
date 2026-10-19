@@ -119,19 +119,28 @@ void c11Stack_pop(c11Stack *stack);
 void *c11Stack_popReturn(c11Stack *stack);
 
 /**
- * @brief Exetues a given function for each element of the stack.
+ * @brief Executes a given function for each element of the stack in the same
+ * order they would be popped, passing the return value of the previous call as
+ * parameter to the current.
  *
- * The parameters to the function are a pointer to the current element and its
- * position in the stack (a.k.a. its index). The given pointer doesn't own its
- * data, therefore do not free it.
+ * The parameters to the function are a pointer to the current element and a
+ * pointer to the current value of the accumulator. The pointer to the element
+ * does not own its data, but the pointer to the accumulator and the returned
+ * pointer may own their data.
+ * More exactly, if `initialValue` points to the heap, both the accumulator
+ * pointer and the returned pointer should own their data. Otherwise, neither of
+ * them should own their data.
  *
  * This function can be used to modify the values in the stack by modifying the
  * data behind the pointer.
  *
  * @param stack The stack over which to iterate.
  * @param function The code to be executed for each element.
+ * @param initialValue The initial value of the accumulator.
+ * @return The final value of the accumulator.
  */
-void c11Stack_forEach(c11Stack *stack, void (*function)(void *, size_t));
+void *c11Stack_reduce(c11Stack *stack, void *(*function)(void *, void *),
+                      void *initialValue);
 
 /**
  * @brief Sorts the items in the stack, so that the smallest get popped first.

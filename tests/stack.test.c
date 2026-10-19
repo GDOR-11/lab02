@@ -4,10 +4,13 @@
 
 bool processed[1000] = {};
 
-void process(void *ptr, size_t i) {
+void *process(void *ptr, void *acc) {
+    int i = *(int *)acc;
     processed[i] = true;
-    assert(*(int *)ptr == (int)i * 2);
+    assert(*(int *)ptr == i * 2);
     *(int *)ptr *= 2;
+    (*(int *)acc)--;
+    return acc;
 }
 
 bool compare(void *a, void *b) { return *(int *)a < *(int *)b; }
@@ -36,7 +39,10 @@ int main(void) {
         assert(*(int *)c11Stack_top(stack) == i * 2);
     }
 
-    c11Stack_forEach(stack, process);
+    int initialValue = 999;
+    int *finalValue = (int *)c11Stack_reduce(stack, process, &initialValue);
+    assert(finalValue == &initialValue);
+    assert(*finalValue == -1);
     for (int i = 0; i < 1000; i++) {
         assert(processed[i]);
     }

@@ -23,10 +23,13 @@ void *c11Stack_popReturn([[maybe_unused]] c11Stack *stack) { return NULL; }
 
 bool processed[1000] = {};
 
-void process(void *ptr, size_t i) {
+void *process(void *ptr, void *acc) {
+    int i = *(int *)acc;
     processed[i] = true;
-    assert(*(int *)ptr == (int)i * 2);
+    assert(*(int *)ptr == i * 2);
     *(int *)ptr *= 2;
+    (*(int *)acc)++;
+    return acc;
 }
 
 bool compare(void *a, void *b) { return *(int *)b < *(int *)a; }
@@ -57,7 +60,10 @@ int main(void) {
         free(copy);
     }
 
-    c11Queue_forEach(queue, process);
+    int initialValue = 0;
+    int *finalValue = (int *)c11Queue_reduce(queue, process, &initialValue);
+    assert(finalValue == &initialValue);
+    assert(*finalValue == 1000);
     for (int i = 0; i < 1000; i++) {
         assert(processed[i]);
     }

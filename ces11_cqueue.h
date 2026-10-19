@@ -134,19 +134,28 @@ void c11Queue_pop(c11Queue *queue);
 void *c11Queue_popReturn(c11Queue *queue);
 
 /**
- * @brief Executes a given function for each element of the queue.
+ * @brief Executes a given function for each element of the queue in the same
+ * order they would be popped, passing the return value of the previous call as
+ * parameter to the current.
  *
- * The parameters to the function are a pointer to the current element and its
- * position in the queue (a.k.a. its index). The given pointer doesn't own its
- * data, therefore do not free it.
+ * The parameters to the function are a pointer to the current element and a
+ * pointer to the current value of the accumulator. The pointer to the element
+ * does not own its data, but the pointer to the accumulator and the returned
+ * pointer may own their data.
+ * More exactly, if `initialValue` points to the heap, both the accumulator
+ * pointer and the returned pointer should own their data. Otherwise, neither of
+ * them should own their data.
  *
  * This function can be used to modify the values in the queue by modifying the
  * data behind the pointer.
  *
  * @param queue The queue over which to iterate.
  * @param function The code to be executed for each element.
+ * @param initialValue The initial value of the accumulator.
+ * @return The final value of the accumulator.
  */
-void c11Queue_forEach(c11Queue *queue, void (*function)(void *, size_t));
+void *c11Queue_reduce(c11Queue *queue, void *(*function)(void *, void *),
+                      void *initialValue);
 
 /**
  * @brief Sorts the items in the queue, so that the smallest get popped first.

@@ -229,12 +229,13 @@ void *c11Queue_popReturn(c11Queue *queue) {
     return front;
 }
 
-void c11Queue_forEach(c11Queue *queue, void (*function)(void *, size_t)) {
-    size_t index = 0;
+void *c11Queue_reduce(c11Queue *queue, void *(*function)(void *, void *),
+                      void *initialValue) {
+    void *value = initialValue;
     for (size_t i = queue->start; i != queue->end; i = nextIdx(queue, i)) {
-        function(elmtAt(queue, i), index);
-        index++;
+        value = function(elmtAt(queue, i), value);
     }
+    return value;
 }
 
 // }}}
