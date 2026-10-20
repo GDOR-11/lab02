@@ -154,7 +154,7 @@ int main(int argc, char *argv[]) {
     }
 
     // attempt to write a game over message and, on failure, panic.
-    if (fprintf(output, "#### |The End| Score: %d ####", pc->coins) < 0) {
+    if (fprintf(output, "#### |The End| Score: %d ####\n", pc->coins) < 0) {
         fprintf(stderr, "Error while writing to the file \"%s\". (%s)\n",
                 output_filename, strerror(errno));
         exit_status = EXIT_FAILURE;
