@@ -27,8 +27,8 @@ typedef struct c11Queue c11Queue;
 c11Queue *c11Queue_init(size_t element_size);
 
 /**
- * @brief Deallocates a c11Queue
- * @param queue The queue to deallocate
+ * @brief Deallocates a c11Queue.
+ * @param queue The queue to deallocate.
  */
 void c11Queue_free(c11Queue *queue);
 
