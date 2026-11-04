@@ -1,6 +1,6 @@
 // Arquivo: ces11_dlstack.c
 //
-// [CES-11] T30.4: Lab03
+// [CES-11] T30.4: Lab04
 // Gabriel Delai Onzi Ramalho
 // 9408
 //
