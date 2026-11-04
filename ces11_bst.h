@@ -28,12 +28,12 @@ typedef struct c11Map c11Map;
  *
  * @param key_size The size of the keys.
  * @param element_size The size of the elements.
- * @param compare The comparison function between keys, which should return true
- *        if keyA < keyB.
+ * @param compare The comparison function between keys, which should return an
+ *        int whose sign indicates the order (negative iff keyA<keyB).
  * @return A pointer to the map, or NULL if memory allocation failed.
  */
 c11Map *c11Map_init(size_t key_size, size_t element_size,
-                    bool (*compare)(void *keyA, void *keyB));
+                    int (*compare)(void *keyA, void *keyB));
 
 /**
  * @brief Deallocates a c11Map.
@@ -47,5 +47,59 @@ void c11Map_free(c11Map *map);
  * @return A boolean indicating if the map is empty or not.
  */
 bool c11Map_isEmpty(c11Map *map);
+
+/**
+ * @brief Returns a non-owning pointer to the element identified by key, that
+ *        can also be used for editing its value in the map.
+ *
+ * For the lifetime of the returned pointer, you should not edit the given map,
+ * as it is borrowed by the pointer.
+ *
+ * @param map The map in which the value resides.
+ * @param key A non-owning pointer to the key.
+ * @return A non-owning pointer to the element, or NULL if it doesn't exist.
+ */
+void *c11Map_get(c11Map *map, void *key);
+
+/**
+ * @brief Creates a key-value pair, or updates it if the key already exists.
+
+ * For convenience with createCopy from utils.h, this function accepts NULL for
+ * key and value.
+ * NULL is returned if a node with the given key did not previously exist, or if
+ * either key or value were NULL.
+
+ * @param map The map in which to insert the key-value pair.
+ * @param key An owning pointer to the key.
+ * @param value An owning pointer to the desired value.
+ * @return An owning pointer to the old value, or NULL.
+ */
+void *c11Map_set(c11Map *map, void *key, void *value);
+
+/**
+ * @brief Creates a key-value pair, or updates it with func.
+ *
+ * func should take ownership of its parameter and return an owning pointer.
+ * For convenience with createCopy from utils.h, this function accepts NULL for
+ * key and value.
+ * NULL is returned if a node with the given key did not previously exist, or if
+ * either key or value were NULL.
+ *
+ * @param map The map in which the value at key will be updated.
+ * @param key An owning pointer to the key.
+ * @param func The function applied to the element, if it exists.
+ * @param value An owning pointer to the desired fallback value.
+ * @return An owning pointer to the old value, or NULL.
+ */
+void *c11Map_mapOrSet(c11Map *map, void *key, void *(*func)(void *),
+                      void *value);
+
+/**
+ * @brief Deletes a key from a map, returning the old value.
+ * @param map The map in which to delete the key.
+ * @param key A non-owning pointer to the key.
+ * @return An owning pointer to the old value, or NULL if it didn't exist.
+ */
+void *c11Map_remove(c11Map *map, void *key);
 
 #endif

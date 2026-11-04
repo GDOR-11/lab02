@@ -9,6 +9,8 @@
 #ifndef UTILS_H
 #define UTILS_H
 
+#include <stddef.h>
+
 // A macro used to signialize to GCC and Clang that a function accepts
 // printf-like arguments (doing nothing if another compiler is used).
 #if defined(__GNUC__) || defined(__clang__)
@@ -16,6 +18,10 @@
 #else
 #define PRINTF_LIKE(fmt, args)
 #endif
+
+// A macro used to turn the value of another macro into a literal string.
+#define __STRINGIFY(x) #x
+#define STRINGIFY(x) __STRINGIFY(x)
 
 /**
  * @brief Returns a string with what printf would print into stdout.
@@ -41,8 +47,12 @@ char *saprintf(char *fmt, ...) PRINTF_LIKE(1, 2);
  */
 char *srprintf(char *str, char *fmt, ...) PRINTF_LIKE(2, 3);
 
-// A macro used to turn the value of another macro into a literal string.
-#define __STRINGIFY(x) #x
-#define STRINGIFY(x) __STRINGIFY(x)
+/**
+ * @brief Creates an owning copy of the source pointer without taking ownership.
+ * @param source A pointer to the source data.
+ * @param size The size of the pointed data.
+ * @return A copy of source.
+ */
+void *createCopy(void *source, size_t size);
 
 #endif

@@ -47,3 +47,10 @@ char *srprintf(char *str, char *fmt, ...) {
 
     return str;
 }
+
+void *createCopy(void *source, size_t size) {
+    void *copy = malloc(size);
+    if (copy != NULL)
+        memcpy(copy, source, size);
+    return copy;
+}
