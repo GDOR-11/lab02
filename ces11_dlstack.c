@@ -41,8 +41,10 @@ typedef struct c11StackNode {
  */
 static c11StackNode *createNode(void *data, c11StackNode *next) {
     c11StackNode *node = malloc(sizeof(c11StackNode));
-    if (node == NULL)
+    if (node == NULL) {
+        free(data);
         return NULL;
+    }
 
     node->data = data;
     node->next = next;
