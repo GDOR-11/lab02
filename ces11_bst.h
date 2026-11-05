@@ -63,36 +63,40 @@ void *c11Map_get(c11Map *map, void *key);
 
 /**
  * @brief Creates a key-value pair, or updates it if the key already exists.
-
- * For convenience with createCopy from utils.h, this function accepts NULL for
- * key and value.
- * NULL is returned if a node with the given key did not previously exist, or if
- * either key or value were NULL.
-
+ *
+ * This function doesn't do anything and returns false on the following
+ * scenarios (all considered allocation errors):
+ * - either key or value are NULL.
+ * - a new node must be created but allocation failed.
+ * If these do not happen, true is returned.
+ *
  * @param map The map in which to insert the key-value pair.
  * @param key An owning pointer to the key.
  * @param value An owning pointer to the desired value.
- * @return An owning pointer to the old value, or NULL.
+ * @return A boolean indicating whether memory allocation was successful.
  */
-void *c11Map_set(c11Map *map, void *key, void *value);
+bool c11Map_set(c11Map *map, void *key, void *value);
 
 /**
  * @brief Creates a key-value pair, or updates it with func.
  *
  * func should take ownership of its parameter and return an owning pointer.
- * For convenience with createCopy from utils.h, this function accepts NULL for
- * key and value.
- * NULL is returned if a node with the given key did not previously exist, or if
- * either key or value were NULL.
+ *
+ * This function doesn't do anything and returns false on the following
+ * scenarios (all considered allocation errors):
+ * - either key or value are NULL.
+ * - func is called and returns NULL.
+ * - a new node must be created but allocation failed.
+ * If these do not happen, true is returned.
  *
  * @param map The map in which the value at key will be updated.
  * @param key An owning pointer to the key.
  * @param func The function applied to the element, if it exists.
  * @param value An owning pointer to the desired fallback value.
- * @return An owning pointer to the old value, or NULL.
+ * @return A boolean indicating whether memory allocation was successful.
  */
-void *c11Map_mapOrSet(c11Map *map, void *key, void *(*func)(void *),
-                      void *value);
+bool c11Map_mapOrSet(c11Map *map, void *key, void *(*func)(void *),
+                     void *value);
 
 /**
  * @brief Deletes a key from a map, returning the old value.

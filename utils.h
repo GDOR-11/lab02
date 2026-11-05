@@ -55,4 +55,21 @@ char *srprintf(char *str, char *fmt, ...) PRINTF_LIKE(2, 3);
  */
 void *createCopy(void *source, size_t size);
 
+/**
+ * @brief Creates a non-owning pointer to the given data.
+ * @para source Any expression.
+ * @type The type of source (doesn't work for some complex types).
+ * @return A non-owning pointer to an auto-deallocated copy of the given source.
+ */
+#define createReference(source, type) ((type *)(type[]){(source)})
+
+/**
+ * @brief Creates an owning pointer to the given data.
+ * @param source Any expression.
+ * @type The type of source (doesn't work for some complex types).
+ * @return An owning pointer to a copy of source (or NULL on allocation error).
+ */
+#define createBox(source, type)                                                \
+    (createCopy(createReference(source, type), sizeof(type)))
+
 #endif
