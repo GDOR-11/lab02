@@ -74,20 +74,23 @@ static inline size_t lastIndex(c11Queue *queue) {
  * @return The data structure index.
  */
 static inline size_t distFromStart(c11Queue *queue, size_t i) {
-    return i >= queue->start ? i - queue->start : i + queue->cap - queue->start;
+    return i >= queue->start ? i - queue->start : queue->cap - queue->start + i;
 }
 
 /**
  * @brief Convenience function for getting the memory index of an
- *        element given its "data structure index "(a.k.a., how many times
+ *        element given its "data structure index" (a.k.a., how many times
  *        `nextIdx` must be called on `queue->start` to get `i`).
  * @param queue The queue.
  * @param distFromStart The data structure index.
  * @return The memory index.
  */
 static inline size_t getIndex(c11Queue *queue, size_t distFromStart) {
-    size_t i = queue->start + distFromStart;
-    return i < queue->cap ? i : i - queue->cap;
+    // overflow may happen in the second branch after the sum, but the
+    // subtraction takes us back to correctness thanks to modular arithmetic.
+    return distFromStart < queue->cap - queue->start
+               ? queue->start + distFromStart
+               : queue->start + distFromStart - queue->cap;
 }
 
 /**
@@ -207,17 +210,13 @@ void *c11Queue_push(c11Queue *queue, void *element) {
 
     void *new_elmt = elmtAt(queue, queue->end);
     memcpy(new_elmt, element, queue->elmt_size);
-    queue->end++;
-    if (queue->end == queue->cap)
-        queue->end = 0;
+    queue->end = nextIdx(queue, queue->end);
 
     return new_elmt;
 }
 
 void c11Queue_pop(c11Queue *queue) {
-    queue->start++;
-    if (queue->start == queue->cap)
-        queue->start = 0;
+    queue->start = nextIdx(queue, queue->start);
 }
 
 void *c11Queue_popReturn(c11Queue *queue) {
@@ -300,7 +299,7 @@ static inline void siftDown(c11Queue *queue, bool (*compare)(void *, void *),
     // the loop ends when pos is greater than (or equal to) all its children.
     while (true) {
         // vacuous truth, my beloved.
-        if (2 * distFromStart(queue, pos) + 1 >= len)
+        if (distFromStart(queue, pos) >= len / 2)
             break;
 
         size_t largestChild;
@@ -332,10 +331,12 @@ static inline void siftDown(c11Queue *queue, bool (*compare)(void *, void *),
 static inline void fallbackSort(c11Queue *queue,
                                 bool (*compare)(void *, void *)) {
     // HEAPIFY
-    for (size_t i = queue->start + 1; i != queue->end; i = nextIdx(queue, i)) {
+    size_t i = nextIdx(queue, queue->start);
+    while (i != queue->end) {
         // start..i is a valid heap here.
         // we extend it to start..=i and fix it via a sift up.
         siftUp(queue, compare, i);
+        i = nextIdx(queue, i);
     }
 
     // UNHEAPIFY (yes, I just made this name up, and you can't stop me)
@@ -380,7 +381,7 @@ static inline size_t partition(c11Queue *queue, QSInterval interval,
     for (size_t i = interval.start; i != lastElmt; i = nextIdx(queue, i)) {
         if (compare(elmtAt(queue, i), pivot)) {
             swap(queue, i, index);
-            index++;
+            index = nextIdx(queue, index);
         }
     }
     swap(queue, index, lastElmt);

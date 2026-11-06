@@ -9,6 +9,7 @@
 #include "ces11_dlstack.h"
 #include <stdbool.h>
 #include <stddef.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -64,6 +65,10 @@ static void freeNode(c11StackNode *node) {
 
 struct c11Stack {
     size_t elmt_size;
+    // the standard only states that size_t is the maximum possible size of an
+    // object (in contiguous memory), so we must explicitly check for overflows,
+    // since they may happen on compliant implementations. Ideally this should
+    // be uintptr_t, but its existence isn't guaranteed by the standard.
     size_t size;
     struct c11StackNode *first;
 };
@@ -103,6 +108,9 @@ void *c11Stack_topCopy(c11Stack *stack) {
 }
 
 bool c11Stack_movePush(c11Stack *stack, void *element) {
+    if (stack->size == SIZE_MAX)
+        return false;
+
     c11StackNode *new = createNode(element, stack->first);
     if (new == NULL)
         return false;
