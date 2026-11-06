@@ -287,6 +287,9 @@ void *c11Map_remove(c11Map *map, void *key) {
 void *c11Map_reduce(c11Map *map,
                     void *(*reducer)(void *key, void *elmt, void *acc),
                     void *initialValue) {
+    if (initialValue == NULL)
+        return NULL;
+
     if (map->root == NULL)
         return initialValue;
 

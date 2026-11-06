@@ -230,6 +230,9 @@ void *c11Queue_popReturn(c11Queue *queue) {
 
 void *c11Queue_reduce(c11Queue *queue, void *(*function)(void *elmt, void *acc),
                       void *initialValue) {
+    if (initialValue == NULL)
+        return NULL;
+
     void *value = initialValue;
     for (size_t i = queue->start; i != queue->end; i = nextIdx(queue, i)) {
         value = function(elmtAt(queue, i), value);

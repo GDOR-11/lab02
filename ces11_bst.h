@@ -146,6 +146,9 @@ void *c11Map_remove(c11Map *map, void *key);
  * This function can be used to modify the values in the map by modifying the
  * data behind value. Modifying the data in key leads to UB, don't do that.
  *
+ * If the given initialValue is NULL, this function immediately returns NULL,
+ * considering that an allocation failure happened.
+ *
  * @param map The map over which to iterate.
  * @param reducer The code to be executed for each element.
  * @param initialValue The initial value of the accumulator.

@@ -152,6 +152,9 @@ void *c11Stack_popReturn(c11Stack *stack) {
 
 void *c11Stack_reduce(c11Stack *stack, void *(*function)(void *elmt, void *acc),
                       void *initialValue) {
+    if (initialValue == NULL)
+        return NULL;
+
     void *value = initialValue;
     for (c11StackNode *node = stack->first; node != NULL; node = node->next) {
         value = function(node->data, value);

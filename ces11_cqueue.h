@@ -149,6 +149,9 @@ void *c11Queue_popReturn(c11Queue *queue);
  * This function can be used to modify the values in the queue by modifying the
  * data behind the pointer.
  *
+ * If the given initialValue is NULL, this function immediately returns NULL,
+ * considering that an allocation failure happened.
+ *
  * @param queue The queue over which to iterate.
  * @param reducer The code to be executed for each element.
  * @param initialValue The initial value of the accumulator.
