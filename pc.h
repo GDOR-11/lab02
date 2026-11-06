@@ -9,9 +9,11 @@
 #ifndef PC_H
 #define PC_H
 
+#include "ces11_bst.h"
 #include "ces11_cqueue.h"
 #include "ces11_dlstack.h"
 #include "item.h"
+#include "npc.h"
 
 #define PC_MAX_NAME_LEN 31
 
@@ -23,6 +25,7 @@ typedef struct {
     int coins;
     c11Queue *weapons;
     c11Stack *backpack;
+    c11Map *bestiary;
 } PC;
 
 /**
@@ -44,14 +47,6 @@ PC *PC_init(char *name);
 void PC_free(PC *pc);
 
 /**
- * @brief Converts a playable character into a user-readable string, returning
- *        NULL on allocation failure.
- * @param pc The playable character.
- * @return The user-readable string associated with the PC.
- */
-char *PC_toStr(PC *pc);
-
-/**
  * @brief Equips the given item into the given PC's inventory.
  *
  * If an allocation error should happen, this function will return false and
@@ -64,10 +59,24 @@ char *PC_toStr(PC *pc);
 bool PC_equipItem(PC *pc, Item item);
 
 /**
- * @brief Sorts the items in the PC's inventories.
- * @param pc The playble character whose inventories will be sorted.
+ * @brief A struct which specifies the result of an interaction with an NPC.
+ *
+ * Success is false on allocation error, and true otherwise.
+ * If success is true, lived is true iff the PC survived the interaction, and
+ * undefined otherwise.
  */
-void PC_sortInventories(PC *pc);
+typedef struct {
+    bool success;
+    bool survived;
+} NpcInteractionResult;
+
+/**
+ * @brief Game logic for how a PC should interact with an NPC.
+ * @param pc The PC.
+ * @param npc The NPC.
+ * @return The result of the interaction.
+ */
+NpcInteractionResult PC_interactWithNPC(PC *pc, Npc *npc);
 
 /**
  * @brief Creates a user-readable string with all the weapons in the PC's
@@ -76,5 +85,13 @@ void PC_sortInventories(PC *pc);
  * @return The user-readable string associated with the PC's weapons.
  */
 char *PC_weaponsToStr(PC *pc);
+
+/**
+ * @brief Creates a user-readable string with all the loot in the PC's
+ *        inventory, returning NULL on allocation failure.
+ * @param pc The playable character.
+ * @return The user-readable string associated with the PC's backpack.
+ */
+char *PC_backpackToStr(PC *pc);
 
 #endif

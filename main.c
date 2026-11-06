@@ -11,8 +11,6 @@
 // TODO: stop ignoring myself
 
 #include "ascii.h"
-#include "ces11_cqueue.h"
-#include "ces11_dlstack.h"
 #include "item.h"
 #include "npc.h"
 #include "pc.h"
@@ -22,23 +20,13 @@
 #include <string.h>
 
 /**
- * @brief Executes all the actions involved in attacking a monster (a.k.a.
- *        everything that happens between the encounter and the death of either
- *        the pc of the monster)
- * @param pc The player.
- * @param monster The monster.
- * @return Whether the player lived after the encounter.
+ * @brief Convenience macro TO BE USED ONLY IN MAIN. It takes arguments like
+ *        printf, printing the message to stderr and exiting with EXIT_FAILURE.
  */
-bool attackMonster(PC *pc, Npc *monster);
-
-/**
- * @brief Executes all actions involved in selling loot to a merchant (a.k.a.
- *        everything that happens from the encounter to when the player can't
- *        sell the top item in the backpack)
- * @param pc The player.
- * @param merchant The merchant.
- */
-void sellToMerchant(PC *pc, Npc *merchant);
+#define PANIC(...)                                                             \
+    fprintf(stderr, __VA_ARGS__);                                              \
+    exit_status = EXIT_FAILURE;                                                \
+    goto cleanup_and_exit;
 
 int main(int argc, char *argv[]) {
     // note for the entire main function:
@@ -58,9 +46,7 @@ int main(int argc, char *argv[]) {
     int exit_status = EXIT_SUCCESS;
 
     if (argc != 3) {
-        fprintf(stderr, "This program expects exactly 2 arguments.\n");
-        exit_status = EXIT_FAILURE;
-        goto cleanup_and_exit;
+        PANIC("This program expects exactly 2 arguments.\n");
     }
 
     char *input_filename = argv[1];
@@ -73,10 +59,7 @@ int main(int argc, char *argv[]) {
     // stderr and exit.
     if (input == NULL || output == NULL) {
         char *filename = input == NULL ? input_filename : output_filename;
-        fprintf(stderr, "Could not open file \"%s\". (%s)\n", filename,
-                strerror(errno));
-        exit_status = EXIT_FAILURE;
-        goto cleanup_and_exit;
+        PANIC("Could not open file \"%s\". (%s)\n", filename, strerror(errno));
     }
 
     fprintf(output, "%s\n\n\n\n\n", ASCII_ART_1);
@@ -86,79 +69,39 @@ int main(int argc, char *argv[]) {
     // if creating the player or equiping the starting item fails, panic.
     if (pc == NULL ||
         !PC_equipItem(pc, (Item){WEAPON, "StickOfTruth", -1, 2})) {
-        fprintf(stderr, "Out of memory.\n");
-        exit_status = EXIT_FAILURE;
-        goto cleanup_and_exit;
+        PANIC("Out of memory.\n");
     }
 
     while (!feof(input)) {
         // attempt to read and NPC and, on failure, panic.
         ReadNpcResult npcResult = readNpc(input);
         if (!npcResult.success) {
-            fprintf(stderr,
-                    "Parsing error while reading NPC data from \"%s\".\n",
-                    argv[1]);
-            exit_status = EXIT_FAILURE;
-            goto cleanup_and_exit;
+            PANIC("Parsing error while reading NPC data from \"%s\".\n",
+                  argv[1]);
         }
         // important for reaching EOF and exiting the loop.
         fscanf(input, " ");
 
         Npc npc = npcResult.npc;
 
-        // this is the core of the game logic
-        switch (npc.type) {
-        case MONSTER:
-            // attempt to attack the monster.
-            if (!attackMonster(pc, &npc)) {
-                // if there was an error while writing game over to output,
-                // panic
-                if (fprintf(output, "#### |Game Over| ####\n") < 0) {
-                    fprintf(stderr,
-                            "Error while writing to the file \"%s\". (%s)\n",
-                            output_filename, strerror(errno));
-                    exit_status = EXIT_FAILURE;
-                }
-                // whether or not there was a panic, we want to end the game.
-                goto cleanup_and_exit;
+        NpcInteractionResult interactionResult = PC_interactWithNPC(pc, &npc);
+        if (!interactionResult.success) {
+            PANIC("Out of memory.\n");
+        }
+        if (!interactionResult.survived) {
+            if (fprintf(output, "#### |Game Over| ####\n") < 0) {
+                PANIC("Error while writing to the file \"%s\". (%s)\n",
+                      output_filename, strerror(errno));
             }
-            // attempt to equip an item and, on failure, panic.
-            if (!PC_equipItem(pc, npc.loot)) {
-                fprintf(stderr, "Out of memory.\n");
-                exit_status = EXIT_FAILURE;
-                goto cleanup_and_exit;
-            }
-            break;
-        case MERCHANT:
-            sellToMerchant(pc, &npc);
-            break;
-        case VILLAGER:
-            PC_sortInventories(pc);
-            char *weaponsStr = PC_weaponsToStr(pc);
-            if (weaponsStr == NULL) {
-                fprintf(stderr, "Out of memory.\n");
-                exit_status = EXIT_FAILURE;
-                goto cleanup_and_exit;
-            }
-            if (fprintf(output, "%s\n", weaponsStr) < 0) {
-                free(weaponsStr);
-                fprintf(stderr,
-                        "Error while writing to the file \"%s\". (%s)\n",
-                        output_filename, strerror(errno));
-                exit_status = EXIT_FAILURE;
-                goto cleanup_and_exit;
-            }
-            free(weaponsStr);
-            break;
+            // end the game.
+            goto cleanup_and_exit;
         }
     }
 
     // attempt to write a game over message and, on failure, panic.
     if (fprintf(output, "#### |The End| Score: %d ####\n", pc->coins) < 0) {
-        fprintf(stderr, "Error while writing to the file \"%s\". (%s)\n",
-                output_filename, strerror(errno));
-        exit_status = EXIT_FAILURE;
-        goto cleanup_and_exit;
+        PANIC("Error while writing to the file \"%s\". (%s)\n", output_filename,
+              strerror(errno));
     }
 
 cleanup_and_exit:
@@ -170,26 +113,4 @@ cleanup_and_exit:
         PC_free(pc);
 
     return exit_status;
-}
-
-bool attackMonster(PC *pc, Npc *monster) {
-    while (monster->hp > 0 && !c11Queue_isEmpty(pc->weapons)) {
-        Item *weapon = (Item *)c11Queue_front(pc->weapons);
-        if (monster->hp >= weapon->durability) {
-            monster->hp -= weapon->durability;
-            c11Queue_pop(pc->weapons);
-        } else {
-            weapon->durability -= monster->hp;
-            monster->hp = 0;
-        }
-    }
-    return !(monster->hp > 0 && c11Queue_isEmpty(pc->weapons));
-}
-
-void sellToMerchant(PC *pc, Npc *merchant) {
-    for (int i = 0; i < 2 && !c11Stack_isEmpty(pc->backpack); i++) {
-        Item item = *(Item *)c11Stack_top(pc->backpack);
-        pc->coins += item.value * merchant->tradeRate;
-        c11Stack_pop(pc->backpack);
-    }
 }

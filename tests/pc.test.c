@@ -1,8 +1,21 @@
 #include "../pc.h"
+#include "../ces11_cqueue.h"
+#include "../ces11_dlstack.h"
 #include <assert.h>
 #include <stdlib.h>
 #include <string.h>
 
+void testInventories(PC *pc, char *weapons, char *backpack) {
+    char *pcWeapons = PC_weaponsToStr(pc);
+    char *pcBackpack = PC_backpackToStr(pc);
+    assert(strcmp(pcWeapons, weapons) == 0);
+    assert(strcmp(pcBackpack, backpack) == 0);
+    free(pcWeapons);
+    free(pcBackpack);
+}
+
+// PC_interactWithNPC will be tested with gameplay, as its logic is quite
+// complex and specific.
 int main(void) {
     PC *pc = PC_init("THIS IS A VERY LONG NAME, DOES IT CAUSE AN OVERFLOW?");
     assert(pc->coins == 0);
@@ -14,9 +27,7 @@ int main(void) {
     assert(strcmp(pc->name, "short name") == 0);
     pc->coins = 9;
 
-    char *str = PC_toStr(pc);
-    assert(strcmp(str, "short name 9 {} {}") == 0);
-    free(str);
+    testInventories(pc, "****", "****");
 
     {
         PC_equipItem(pc, (Item){WEAPON, "Ah", -1, 37});
@@ -27,12 +38,11 @@ int main(void) {
         assert(back.value == -1);
         assert(back.durability == 37);
 
-        str = PC_toStr(pc);
-        assert(strcmp(str, "short name 9 {WEAPON Ah -1 37} {}") == 0);
-        free(str);
+        testInventories(pc, "**** [37, Ah] [38, aH]", "****");
     }
 
     {
+        PC_equipItem(pc, (Item){TREASURE, "bH", 36, -1});
         PC_equipItem(pc, (Item){TREASURE, "Bh", 37, -1});
         Item top = *(Item *)c11Stack_top(pc->backpack);
         assert(top.type == TREASURE);
@@ -40,10 +50,7 @@ int main(void) {
         assert(top.value == 37);
         assert(top.durability == -1);
 
-        str = PC_toStr(pc);
-        assert(strcmp(str, "short name 9 {WEAPON Ah -1 37} "
-                           "{TREASURE Bh 37 -1}") == 0);
-        free(str);
+        testInventories(pc, "**** [37, Ah] [38, aH]", "**** [37, Bh] [36, bH]");
     }
 
     PC_free(pc);
