@@ -1,6 +1,7 @@
 #include "../pc.h"
 #include "../ces11_cqueue.h"
 #include "../ces11_dlstack.h"
+#include "../utils.h"
 #include <assert.h>
 #include <stdlib.h>
 #include <string.h>
@@ -28,6 +29,17 @@ int main(void) {
     pc->coins = 9;
 
     testInventories(pc, "****", "****");
+
+    {
+        c11Map_set(pc->bestiary, createCopy("aab", 4), createBox(10, int));
+        c11Map_set(pc->bestiary, createCopy("aaa", 4), createBox(5, int));
+        c11Map_set(pc->bestiary, createCopy("aba", 4), createBox(15, int));
+        c11Map_set(pc->bestiary, createCopy("baa", 4), createBox(20, int));
+        char *bestiary = PC_bestiaryToStr(pc);
+        assert(strcmp(bestiary,
+                      "**** [aab, 10] [aaa, 5] [aba, 15] [baa, 20]") == 0);
+        free(bestiary);
+    }
 
     {
         PC_equipItem(pc, (Item){WEAPON, "Ah", -1, 37});

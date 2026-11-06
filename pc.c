@@ -185,7 +185,7 @@ NpcInteractionResult PC_interactWithNPC(PC *pc, Npc *npc) {
 
 static void *appendItem(void *ptr, void *acc) {
     char *itemStr = itemToStr(*(Item *)ptr);
-    char *newStr = srprintf((char *)acc, " %s", itemStr);
+    char *newStr = srprintf(acc, " %s", itemStr);
     free(itemStr);
     if (newStr == NULL)
         free(acc);
@@ -193,21 +193,23 @@ static void *appendItem(void *ptr, void *acc) {
 }
 
 char *PC_weaponsToStr(PC *pc) {
-    char *str = malloc(5 * sizeof(char));
-    if (str == NULL)
-        return NULL;
-    strcpy(str, "****");
-
-    return c11Queue_reduce(pc->weapons, appendItem, str);
+    return c11Queue_reduce(pc->weapons, appendItem, createCopy("****", 5));
 }
 
 char *PC_backpackToStr(PC *pc) {
-    char *str = malloc(5 * sizeof(char));
-    if (str == NULL)
-        return NULL;
-    strcpy(str, "****");
+    return c11Stack_reduce(pc->backpack, appendItem, createCopy("****", 5));
+}
 
-    return c11Stack_reduce(pc->backpack, appendItem, str);
+static void *appendBestiaryEntry(void *name, void *victories, void *acc) {
+    char *newStr = srprintf(acc, " [%s, %d]", (char *)name, *(int *)victories);
+    if (newStr == NULL)
+        free(acc);
+    return newStr;
+}
+
+char *PC_bestiaryToStr(PC *pc) {
+    return c11Map_reduce(pc->bestiary, appendBestiaryEntry,
+                         createCopy("****", 5));
 }
 
 // }}}

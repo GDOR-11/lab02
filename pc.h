@@ -94,4 +94,12 @@ char *PC_weaponsToStr(PC *pc);
  */
 char *PC_backpackToStr(PC *pc);
 
+/**
+ * @brief Creates a user-readable string with all entries in the PC's bestiary,
+ *        returning NULL on allocation failure.
+ * @param pc The playable character.
+ * @return The user-readable string associated with the PC's backpack.
+ */
+char *PC_bestiaryToStr(PC *pc);
+
 #endif
