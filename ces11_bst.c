@@ -7,7 +7,6 @@
 // neovim ≈ vim ⋙ emacs (⋙ resto)
 
 #include "ces11_bst.h"
-#include "ces11_dlstack.h"
 #include <stdbit.h>
 #include <stdbool.h>
 #include <stddef.h>
