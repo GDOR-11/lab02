@@ -256,7 +256,7 @@ void *c11Queue_reduce(c11Queue *queue, void *(*function)(void *elmt, void *acc),
  * @param compare The comparison function between elements of the queue.
  * @param end The index of the end of the heap in the circular queue.
  */
-static inline void siftUp(c11Queue *queue, bool (*compare)(void *, void *),
+static inline void siftUp(c11Queue *queue, bool (*compare)(void *a, void *b),
                           size_t end) {
     size_t pos = end;
     if (pos == queue->start)
@@ -282,7 +282,7 @@ static inline void siftUp(c11Queue *queue, bool (*compare)(void *, void *),
  * @param compare The comparison function between elements of the queue.
  * @param len The length of the heap in the circular queue.
  */
-static inline void siftDown(c11Queue *queue, bool (*compare)(void *, void *),
+static inline void siftDown(c11Queue *queue, bool (*compare)(void *a, void *b),
                             size_t len) {
     size_t pos = queue->start;
     // the loop ends when pos is greater than (or equal to) all its children.

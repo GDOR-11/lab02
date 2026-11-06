@@ -118,7 +118,7 @@ bool c11Map_set(c11Map *map, void *key, void *value);
  * @param value An owning pointer to the desired fallback value.
  * @return A boolean indicating whether memory allocation was successful.
  */
-bool c11Map_mapOrSet(c11Map *map, void *key, void *(*func)(void *),
+bool c11Map_mapOrSet(c11Map *map, void *key, void *(*func)(void *elmt),
                      void *value);
 
 /**

@@ -162,6 +162,6 @@ void *c11Queue_reduce(c11Queue *queue, void *(*reducer)(void *elmt, void *acc),
  * @param queue The queue to be sorted.
  * @param compare The comparison function, which should return true if a<b.
  */
-void c11Queue_sort(c11Queue *queue, bool (*compare)(void *, void *));
+void c11Queue_sort(c11Queue *queue, bool (*compare)(void *a, void *b));
 
 #endif

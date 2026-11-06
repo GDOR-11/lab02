@@ -139,7 +139,7 @@ void *c11Stack_popReturn(c11Stack *stack);
  * @param initialValue The initial value of the accumulator.
  * @return The final value of the accumulator.
  */
-void *c11Stack_reduce(c11Stack *stack, void *(*function)(void *, void *),
+void *c11Stack_reduce(c11Stack *stack, void *(*function)(void *elmt, void *acc),
                       void *initialValue);
 
 /**
@@ -147,6 +147,6 @@ void *c11Stack_reduce(c11Stack *stack, void *(*function)(void *, void *),
  * @param stack The stack to be sorted.
  * @param compare The comparison function, which should return true if a<b.
  */
-void c11Stack_sort(c11Stack *stack, bool (*compare)(void *, void *));
+void c11Stack_sort(c11Stack *stack, bool (*compare)(void *a, void *b));
 
 #endif
