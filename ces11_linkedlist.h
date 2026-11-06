@@ -9,6 +9,8 @@
 #ifndef CES11LINKEDLIST_H
 #define CES11LINKEDLIST_H
 
+#include "deallocator.h"
+#include <stdbool.h>
 #include <stddef.h>
 
 // node {{{
@@ -73,22 +75,10 @@ typedef struct c11LinkedList c11LinkedList;
  *
  * The returned pointer must be deallocated using `c11ll_free`.
  *
- * @param deallocator The function to use to deallocate an element, or NULL.
+ * @param deallocator The deallocator to use with the lists's elements.
  * @return An owning pointer to the linked list, or NULL on allocation failure.
  */
-c11LinkedList *c11ll_init(void (*deallocator)(void *element));
-
-/*
- * @brief Creates a new empty linked list, returning NULL on allocation failure.
- *
- * The returned pointer must be deallocated using `c11ll_free`.
- *
- * @param deallocator The function to use to deallocate an element.
- * @param context A reference to be passed to `deallocator` as context.
- * @return An owning pointer to the linked list, or NULL on allocation failure.
- */
-c11LinkedList *c11ll_init_ctx(void (*deallocator)(void *element, void *context),
-                              void *context);
+c11LinkedList *c11ll_init(Deallocator deallocator);
 
 /**
  * @brief Deallocates a linked list.

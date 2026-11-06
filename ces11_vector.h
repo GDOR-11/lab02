@@ -9,6 +9,7 @@
 #ifndef CES11VECTOR_H
 #define CES11VECTOR_H
 
+#include "deallocator.h"
 #include <limits.h>
 #include <stddef.h>
 #include <sys/types.h>
@@ -31,27 +32,12 @@ typedef struct c11Vector c11Vector;
 /**
  * @brief Creates a new empty vector, returning NULL on allocation failure.
  *
- * `deallocator` may be NULL, in which case the elements will not be
- * deallocated. Use this to store references in the vector.
- *
  * The returned pointer must be deallocated using `c11v_free`.
  *
- * @param deallocator The function to use to deallocate an element, or NULL.
+ * @param deallocator The deallocator to use with the vector's elements.
  * @return An owning pointer to the new vector, or NULL on allocation failure.
  */
-c11Vector *c11v_init(void (*deallocator)(void *element));
-
-/**
- * @brief Creates a new empty vector, returning NULL on allocation failure.
- *
- * The returned pointer must be deallocated using `c11v_free`.
- *
- * @param deallocator The function to use to deallocate an element.
- * @param context A reference to be passed to `deallocator` as context.
- * @return An owning pointer to the new vector, or NULL on allocation failure.
- */
-c11Vector *c11v_init_ctx(void (*deallocator)(void *element, void *context),
-                         void *context);
+c11Vector *c11v_init(Deallocator deallocator);
 
 /**
  * @brief Deallocates a vector.

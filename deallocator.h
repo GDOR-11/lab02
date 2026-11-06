@@ -6,6 +6,9 @@
 //
 // neovim ≈ vim ⋙ emacs (⋙ resto)
 
+#ifndef DEALLOCATOR_H
+#define DEALLOCATOR_H
+
 #include <assert.h>
 #include <stddef.h>
 
@@ -30,7 +33,7 @@
  *
  * It is not recommended to manipulate this struct's fields directly. Instead,
  * use the inline functions provided in this library.
- */
+ // */
 typedef struct Deallocator {
     // invariants:
     // - if `contextful == true`, then `variant.contextful` holds valid non-NULL
@@ -39,6 +42,7 @@ typedef struct Deallocator {
     //   a valid function pointer and the deallocator is contextless.
     // - if `contextful == false` and `cariant.contextless == NULL`, then the
     //   deallocator is null.
+    bool contextful;
     union {
         void (*contextless)(void *element);
         struct {
@@ -46,7 +50,6 @@ typedef struct Deallocator {
             void *context;
         } contextful;
     } variant;
-    bool contextful;
 } Deallocator;
 
 /**
@@ -54,7 +57,7 @@ typedef struct Deallocator {
  * @param deallocator A deallocator function, or NULL for a null deallocator.
  * @return `deallocator`'s respective deallocator.
  */
-inline Deallocator contextlessDeallocator(void (*deallocator)(void *element)) {
+static inline Deallocator _contextlessDeallocator(void (*deallocator)(void *element)) {
     return (Deallocator){.contextful = false,
                          .variant = {.contextless = deallocator}};
 }
@@ -65,7 +68,7 @@ inline Deallocator contextlessDeallocator(void (*deallocator)(void *element)) {
  * @param context The deallocator's context. Must be a reference.
  * @return `deallocator`'s respective deallocator.
  */
-inline Deallocator contextfulDeallocator(void (*deallocator)(void *element,
+static inline Deallocator _contextfulDeallocator(void (*deallocator)(void *element,
                                                              void *context),
                                          void *context) {
     assert(deallocator != NULL && context != NULL);
@@ -75,14 +78,29 @@ inline Deallocator contextfulDeallocator(void (*deallocator)(void *element,
 }
 
 /**
+ * @brief Convenience macro to crete a deallocator of any type.
+ * @param deallocator The deallocator function, or NULL for a null deallocator.
+ * @param ... The context to be passed to `deallocator`, if any.
+ * @return `deallocator`'s respective deallocator.
+ */
+#define createDeallocator(deallocator, ...)                                    \
+    (_Generic((deallocator),                                                   \
+         void *: contextlessDeallocator((deallocator)),                        \
+         void (*)(void *): contextlessDeallocator((deallocator)),              \
+         void (*)(void *, void *): contextfulDeallocator((deallocator),        \
+                                                         __VA_ARGS__)))
+
+/**
  * @brief Deallocates an element using a dedicated deallocator.
  * @param deallocator A deallocator.
  * @param object A pointer to an object of the type `deallocator` deallocates.
  */
-inline void callDeallocator(Deallocator deallocator, void *object) {
+static inline void callDeallocator(Deallocator deallocator, void *object) {
     if (deallocator.contextful)
         deallocator.variant.contextful.function(
             object, deallocator.variant.contextful.context);
     else if (deallocator.variant.contextless != NULL)
         deallocator.variant.contextless(object);
 }
+
+#endif

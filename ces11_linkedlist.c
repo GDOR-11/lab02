@@ -105,25 +105,13 @@ struct c11LinkedList {
     Deallocator deallocator;
 };
 
-c11LinkedList *c11ll_init(void (*deallocator)(void *element)) {
+c11LinkedList *c11ll_init(Deallocator deallocator) {
     c11LinkedList *list = malloc(sizeof(c11LinkedList));
     if (list == NULL)
         return NULL;
 
     list->head = NULL;
-    list->deallocator = contextlessDeallocator(deallocator);
-
-    return list;
-}
-
-c11LinkedList *c11ll_init_ctx(void (*deallocator)(void *element, void *context),
-                              void *context) {
-    c11LinkedList *list = malloc(sizeof(c11LinkedList));
-    if (list == NULL)
-        return NULL;
-
-    list->head = NULL;
-    list->deallocator = contextfulDeallocator(deallocator, context);
+    list->deallocator = deallocator;
 
     return list;
 }

@@ -9,6 +9,7 @@
 #include "ces11_vector.h"
 #include "deallocator.h"
 #include <assert.h>
+#include <stdint.h>
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
@@ -27,33 +28,14 @@ struct c11Vector {
     Deallocator deallocator;
 };
 
-c11Vector *c11v_init(void (*deallocator)(void *element)) {
+c11Vector *c11v_init(Deallocator deallocator) {
     c11Vector *vector = malloc(sizeof(c11Vector));
     if (vector == NULL)
         return NULL;
 
     vector->cap = 1;
     vector->size = 0;
-    vector->deallocator = contextlessDeallocator(deallocator);
-
-    vector->data = malloc(vector->cap * sizeof(void *));
-    if (vector->data == NULL) {
-        free(vector);
-        return NULL;
-    }
-
-    return vector;
-}
-
-c11Vector *c11v_init_ctx(void (*deallocator)(void *element, void *context),
-                         void *context) {
-    c11Vector *vector = malloc(sizeof(c11Vector));
-    if (vector == NULL)
-        return NULL;
-
-    vector->cap = 1;
-    vector->size = 0;
-    vector->deallocator = contextfulDeallocator(deallocator, context);
+    vector->deallocator = deallocator;
 
     vector->data = malloc(vector->cap * sizeof(void *));
     if (vector->data == NULL) {

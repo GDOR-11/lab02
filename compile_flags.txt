@@ -1,4 +1,4 @@
 -Wall
 -Wextra
 -pedantic
--std=c23
+-std=gnu23
