@@ -89,7 +89,11 @@ int main(int argc, char *argv[]) {
             PANIC("Out of memory.\n");
         }
         if (!interactionResult.survived) {
-            if (fprintf(output, "#### |Game Over| ####\n") < 0) {
+            char *bestiary = PC_bestiaryToStr(pc);
+            if (bestiary == NULL) {
+                PANIC("Out of memory.\n");
+            }
+            if (fprintf(output, "%s\n#### |Game Over| ####\n", bestiary) < 0) {
                 PANIC("Error while writing to the file \"%s\". (%s)\n",
                       output_filename, strerror(errno));
             }
@@ -99,7 +103,12 @@ int main(int argc, char *argv[]) {
     }
 
     // attempt to write a game over message and, on failure, panic.
-    if (fprintf(output, "#### |The End| Score: %d ####\n", pc->coins) < 0) {
+    char *bestiary = PC_bestiaryToStr(pc);
+    if (bestiary == NULL) {
+        PANIC("Out of memory.\n");
+    }
+    if (fprintf(output, "%s\n#### |The End| Score: %d ####\n", bestiary,
+                pc->coins) < 0) {
         PANIC("Error while writing to the file \"%s\". (%s)\n", output_filename,
               strerror(errno));
     }
