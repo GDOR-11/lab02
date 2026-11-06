@@ -135,9 +135,9 @@ void *c11Stack_popReturn(c11Stack *stack);
  * data behind the pointer.
  *
  * @param stack The stack over which to iterate.
- * @param function The code to be executed for each element.
+ * @param reducer The code to be executed for each element.
  * @param initialValue The initial value of the accumulator.
- * @return The final value of the accumulator.
+ * @return The final value of the accumulator, or NULL on allocation failure.
  */
 void *c11Stack_reduce(c11Stack *stack, void *(*function)(void *elmt, void *acc),
                       void *initialValue);

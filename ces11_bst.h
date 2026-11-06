@@ -129,4 +129,30 @@ bool c11Map_mapOrSet(c11Map *map, void *key, void *(*func)(void *elmt),
  */
 void *c11Map_remove(c11Map *map, void *key);
 
+/**
+ * @brief Executes a given function for each key-value pair in the map, passing
+ * through the map's internal structure in pre-order, using the return value of
+ * the previous call as parameter to the current.
+ *
+ * The parameters to the reducer are a non-owning pointer to the current key and
+ * element, and a pointer to the current value of the accumulator. The
+ * accumulator and the returned value should have the same ownership as the
+ * given initial value (in other words, either all of them have ownership or
+ * none of them).
+ *
+ * The reducer may return NULL to signalise allocation failure. In that case,
+ * remember to free the given accumulator.
+ *
+ * This function can be used to modify the values in the map by modifying the
+ * data behind value. Modifying the data in key leads to UB, don't do that.
+ *
+ * @param map The map over which to iterate.
+ * @param reducer The code to be executed for each element.
+ * @param initialValue The initial value of the accumulator.
+ * @return The final value of the accumulator, or NULL on allocation failure.
+ */
+void *c11Map_reduce(c11Map *map,
+                    void *(*reducer)(void *key, void *elmt, void *acc),
+                    void *initialValue);
+
 #endif

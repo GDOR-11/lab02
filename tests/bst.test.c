@@ -67,6 +67,10 @@ void *increment(void *x) {
     return x;
 }
 
+void *append([[maybe_unused]] void *key, void *value, void *acc) {
+    return srprintf(acc, " %d", *(int *)value);
+}
+
 // the default doesn't work for signed integers
 int compareInt(void *a, void *b) { return *(int *)a - *(int *)b; }
 
@@ -164,11 +168,16 @@ int main() {
     assertStructure(map, "3,4  -1,1 x 0,2xx  x");
     testRemove(map, -1, 1, "3,4 0,2xx x");
 
-    // remove element (exists at root, both children).
+    // map traversal
     c11Map_set(map, createBox(4, int), createBox(3, int));
     c11Map_set(map, createBox(2, int), createBox(1, int));
     c11Map_set(map, createBox(1, int), createBox(0, int));
     assertStructure(map, "3,4   0,2  x  2,1 1,0xx x   4,3  x  x");
+    char *str = c11Map_reduce(map, append, createCopy("map:", 5));
+    assert(strcmp(str, "map: 4 2 1 0 3") == 0);
+    free(str);
+
+    // remove element (exists at root, both children).
     testRemove(map, 3, 4, "2,1  0,2 x 1,0xx  4,3 x x");
 
     // remove element (exists after root, both children).

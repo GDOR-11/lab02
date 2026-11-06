@@ -7,6 +7,7 @@
 // neovim ≈ vim ⋙ emacs (⋙ resto)
 
 #include "ces11_bst.h"
+#include "ces11_dlstack.h"
 #include <stdbit.h>
 #include <stdbool.h>
 #include <stddef.h>
@@ -71,7 +72,7 @@ static c11MapNode destructureNode(c11MapNode *node) {
  * @return A pointer to the newly created node, or NULL on allocation failure.
  */
 static c11MapNode *createNode(void *key, void *value, c11MapNode *left,
-                       c11MapNode *right) {
+                              c11MapNode *right) {
     c11MapNode *node = malloc(sizeof(c11MapNode));
     if (node == NULL) {
         free(key);
@@ -282,4 +283,23 @@ void *c11Map_remove(c11Map *map, void *key) {
     (*nodeAddr)->left = node.left;
     (*nodeAddr)->right = node.right;
     return node.value;
+}
+
+void *c11Map_reduce(c11Map *map,
+                    void *(*reducer)(void *key, void *elmt, void *acc),
+                    void *initialValue) {
+    if (map->root == NULL)
+        return initialValue;
+
+    c11MapNode *root = map->root;
+    char *value = reducer(root->key, root->value, initialValue);
+
+    map->root = root->left;
+    value = c11Map_reduce(map, reducer, value);
+
+    map->root = root->right;
+    value = c11Map_reduce(map, reducer, value);
+
+    map->root = root;
+    return value;
 }

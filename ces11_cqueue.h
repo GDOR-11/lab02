@@ -150,9 +150,9 @@ void *c11Queue_popReturn(c11Queue *queue);
  * data behind the pointer.
  *
  * @param queue The queue over which to iterate.
- * @param function The code to be executed for each element.
+ * @param reducer The code to be executed for each element.
  * @param initialValue The initial value of the accumulator.
- * @return The final value of the accumulator.
+ * @return The final value of the accumulator, or NULL on allocation failure.
  */
 void *c11Queue_reduce(c11Queue *queue, void *(*reducer)(void *elmt, void *acc),
                       void *initialValue);
