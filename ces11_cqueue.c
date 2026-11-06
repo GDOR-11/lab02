@@ -167,7 +167,7 @@ static bool c11Queue_realloc(c11Queue *queue) {
         size_t size = (last + 1 - queue->start) * queue->elmt_size;
         memcpy(new_data, elmtAt(queue, queue->start), size);
     } else {
-        size_t start_size = (queue->cap + 1 - queue->start) * queue->elmt_size;
+        size_t start_size = (queue->cap - queue->start) * queue->elmt_size;
         size_t end_size = queue->end * queue->elmt_size;
         memcpy(new_data, elmtAt(queue, queue->start), start_size);
         memcpy((char *)new_data + start_size, queue->data, end_size);

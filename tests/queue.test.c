@@ -1,4 +1,5 @@
 #include "../ces11_cqueue.h"
+#include "../utils.h"
 #include <assert.h>
 #include <stdbool.h>
 #include <stddef.h>
@@ -48,6 +49,15 @@ bool compare(void *a, void *b) { return *(int *)b < *(int *)a; }
 int main(void) {
     c11Queue *queue = c11Queue_init(sizeof(int));
     assert(c11Queue_isEmpty(queue));
+
+    // ======== test rotating the queue ========
+    for (int i = 0; i < 10000; i++) {
+        c11Queue_push(queue, createReference(1, int));
+        c11Queue_push(queue, createReference(1, int));
+        c11Queue_pop(queue);
+    }
+    while (!c11Queue_isEmpty(queue))
+        c11Queue_pop(queue);
 
     for (int i = 0; i < 1000; i++) {
         int val = i * 2;
