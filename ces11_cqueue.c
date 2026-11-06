@@ -228,26 +228,15 @@ void *c11Queue_popReturn(c11Queue *queue) {
     return front;
 }
 
-void *c11Queue_reduce(c11Queue *queue, void *(*function)(void *, void *),
+void *c11Queue_reduce(c11Queue *queue, void *(*function)(void *elmt, void *acc),
                       void *initialValue) {
     void *value = initialValue;
     for (size_t i = queue->start; i != queue->end; i = nextIdx(queue, i)) {
         value = function(elmtAt(queue, i), value);
+        if (value == NULL)
+                return NULL;
     }
     return value;
-}
-
-C11QFailsafeReduceResult
-c11Queue_failsafeReduce(c11Queue *queue, void *(*function)(void *, void *),
-                        void *initialValue) {
-    void *value = initialValue;
-    for (size_t i = queue->start; i != queue->end; i = nextIdx(queue, i)) {
-        void *tmp = function(elmtAt(queue, i), value);
-        if (tmp == NULL)
-            return (C11QFailsafeReduceResult){false, value};
-        value = tmp;
-    }
-    return (C11QFailsafeReduceResult){true, value};
 }
 
 // }}}

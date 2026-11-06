@@ -155,21 +155,10 @@ void *c11Stack_reduce(c11Stack *stack, void *(*function)(void *, void *),
     void *value = initialValue;
     for (c11StackNode *node = stack->first; node != NULL; node = node->next) {
         value = function(node->data, value);
+        if (value == NULL)
+            return NULL;
     }
     return value;
-}
-
-C11SFailsafeReduceResult
-c11Stack_failsafeReduce(c11Stack *stack, void *(*function)(void *, void *),
-                        void *initialValue) {
-    void *value = initialValue;
-    for (c11StackNode *node = stack->first; node != NULL; node = node->next) {
-        void *tmp = function(node->data, value);
-        if (tmp == NULL)
-            return (C11SFailsafeReduceResult){false, value};
-        value = tmp;
-    }
-    return (C11SFailsafeReduceResult){true, value};
 }
 
 void c11Stack_sort(c11Stack *stack, bool (*compare)(void *, void *)) {

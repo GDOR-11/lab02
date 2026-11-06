@@ -138,13 +138,13 @@ void *c11Queue_popReturn(c11Queue *queue);
  * order they would be popped, passing the return value of the previous call as
  * parameter to the current.
  *
- * The parameters to the function are a pointer to the current element and a
- * pointer to the current value of the accumulator. The pointer to the element
- * does not own its data, but the pointer to the accumulator and the returned
- * pointer may own their data.
- * More exactly, if `initialValue` points to the heap, both the accumulator
- * pointer and the returned pointer should own their data. Otherwise, neither of
- * them should own their data.
+ * The parameters to the reducer are a non-owning pointer to the current element
+ * and a pointer to the current value of the accumulator. The accumulator and
+ * the returned value should have the same ownership as the given initial value
+ * (in other words, either all of them have ownership or none of them).
+ *
+ * The reducer may return NULL to signalise allocation failure. In that case,
+ * remember to free the given accumulator.
  *
  * This function can be used to modify the values in the queue by modifying the
  * data behind the pointer.
@@ -154,30 +154,8 @@ void *c11Queue_popReturn(c11Queue *queue);
  * @param initialValue The initial value of the accumulator.
  * @return The final value of the accumulator.
  */
-void *c11Queue_reduce(c11Queue *queue, void *(*function)(void *, void *),
+void *c11Queue_reduce(c11Queue *queue, void *(*reducer)(void *elmt, void *acc),
                       void *initialValue);
-
-typedef struct {
-    bool success;
-    void *finalValue;
-} C11QFailsafeReduceResult;
-
-/**
- * @brief Same as `c11Queue_reduce`, except this one accepts failure logic for
- *        the reducer function.
- *
- * Should the reducer return NULL, this function will return an unsuccessful
- * result with the last non-NULL value. Otherwise, it behaves exactly like
- * `c11Queue_reduce`, but with a more complicated return type.
- *
- * @param queue The queue over which to iterate.
- * @param function The code to be executed for each element.
- * @param initialValue The initial value of the accumulator.
- * @return A result with the final value of the accumulator.
- */
-C11QFailsafeReduceResult
-c11Queue_failsafeReduce(c11Queue *queue, void *(*function)(void *, void *),
-                        void *initialValue);
 
 /**
  * @brief Sorts the items in the queue, so that the smallest get popped first.

@@ -80,11 +80,9 @@ int main(void) {
     }
 
     initialValue = 0;
-    C11QFailsafeReduceResult result =
-        c11Queue_failsafeReduce(queue, evilProcess, &initialValue);
-    assert(!result.success);
-    assert(result.finalValue == &initialValue);
-    assert(*(int *)result.finalValue == 500);
+    finalValue = (int*)c11Queue_reduce(queue, evilProcess, &initialValue);
+    assert(finalValue == NULL);
+    assert(initialValue == 500);
     for (int i = 0; i < 1000; i++) {
         assert(processed[i] == (i >= 500));
     }
