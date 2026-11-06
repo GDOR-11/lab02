@@ -68,9 +68,7 @@ void *increment(void *x) {
 }
 
 // the default doesn't work for signed integers
-int compareInt(void *a, void *b) {
-    return *(int *)a - *(int *)b;
-}
+int compareInt(void *a, void *b) { return *(int *)a - *(int *)b; }
 
 int main() {
     testCompare(0, 0);
@@ -88,6 +86,22 @@ int main() {
     assert(c11Map_remove(map, createReference(0, int)) == NULL);
     assertStructure(map, "x");
 
+    // getOrSet element (empty map).
+    assert(*(int *)c11Map_getOrSet(map, createBox(0, int), createBox(1, int)) ==
+           1);
+    assertStructure(map, "0,1xx");
+
+    // getOrSet element (exists at root).
+    assert(*(int *)c11Map_getOrSet(map, createBox(0, int), createBox(2, int)) ==
+           1);
+    assertStructure(map, "0,1xx");
+
+    // sucked (sugou) to write full tests for getOrSet, it uses the same
+    // functions as the other ones for traversal and node creation.
+
+    // remove element (exists at root, no children).
+    testRemove(map, 0, 1, "x");
+
     // set element (empty map).
     c11Map_set(map, createBox(0, int), createBox(1, int));
     assertStructure(map, "0,1xx");
@@ -95,17 +109,20 @@ int main() {
     // get element (exists at root).
     assert(*(int *)c11Map_get(map, createReference(0, int)) == 1);
 
+    // edit element through get.
+    *(int *)c11Map_get(map, createReference(0, int)) = 3;
+    assert(*(int *)c11Map_get(map, createReference(0, int)) == 3);
+    assertStructure(map, "0,3xx");
+
     // get element (doesn't exist, map only with root).
     assert(c11Map_get(map, createReference(1, int)) == NULL);
 
     // set element (exists at root).
     c11Map_set(map, createBox(0, int), createBox(2, int));
-    assertStructure(map, "0,2xx"),
-
-    // remove element (exists at root, no children).
-    testRemove(map, 0, 2, "x");
+    assertStructure(map, "0,2xx");
 
     // map element (empty map).
+    testRemove(map, 0, 2, "x");
     c11Map_mapOrSet(map, createBox(0, int), increment, createBox(1, int));
     assertStructure(map, "0,1xx");
 

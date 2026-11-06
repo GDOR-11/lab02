@@ -49,8 +49,9 @@ void c11Map_free(c11Map *map);
 bool c11Map_isEmpty(c11Map *map);
 
 /**
- * @brief Returns a non-owning pointer to the element identified by key, that
- *        can also be used for editing its value in the map.
+ * @brief Returns a non-owning pointer to the element identified by key.
+ *
+ * The returned pointer can be used for editing the key's value in the map.
  *
  * For the lifetime of the returned pointer, you should not edit the given map,
  * as it is borrowed by the pointer.
@@ -60,6 +61,28 @@ bool c11Map_isEmpty(c11Map *map);
  * @return A non-owning pointer to the element, or NULL if it doesn't exist.
  */
 void *c11Map_get(c11Map *map, void *key);
+
+/**
+ * @brief Returns a non-owning pointer to the element identified by key, setting
+ *        it to value if it doesn't exist.
+ *
+ * The returned pointer can be used for editing the key's value in the map.
+ *
+ * For the lifetime of the returned pointer, you should not edit the given map,
+ * as it is borrowed by the pointer.
+ *
+ * This function doesn't do anything and returns NULL on the following scenarios
+ * (all considered allocation errors):
+ * - either key or value are NULL.
+ * - a new node must be created but allocation failed.
+ * If these do not happen, a valid pointer is returned.
+ *
+ * @param map The map in which the value (may) reside.
+ * @param key An owning pointer to the key.
+ * @param value AN owning pointer to the fallback value.
+ * @return A non-owning pointer to the element, or NULL on allocation error.
+ */
+void *c11Map_getOrSet(c11Map *map, void *key, void *value);
 
 /**
  * @brief Creates a key-value pair, or updates it if the key already exists.

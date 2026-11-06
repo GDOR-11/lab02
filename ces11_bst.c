@@ -169,6 +169,17 @@ void *c11Map_get(c11Map *map, void *key) {
     return node == NULL ? NULL : node->value;
 }
 
+void *c11Map_getOrSet(c11Map *map, void *key, void *value) {
+    c11MapNode **node = getNode(map, key);
+    if (*node == NULL) {
+        *node = createNode(key, value, NULL, NULL);
+    } else {
+        free(key);
+        free(value);
+    }
+    return (*node)->value;
+}
+
 bool c11Map_set(c11Map *map, void *key, void *value) {
     if (key == NULL || value == NULL) {
         free(key);
