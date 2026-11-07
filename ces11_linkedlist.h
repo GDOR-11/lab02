@@ -61,6 +61,11 @@ c11LLNode **c11ll_nextEntry(c11LLNode **entry);
  * that holds the node with a specific element. Therefore, its type is
  * `c11LLNode **`.
  *
+ * An entry may be invalidated if itself (obviously) or its previous element is
+ * deleted, and may be unexpectedly mutated if another element is inserted
+ * immediately before it. Apart from these cases, entries will always keep
+ * pointing to the same element.
+ *
  * There exists the guarantee that a c11LinkedList will always represent a
  * well-formed finite list, as long as you only modify it through this library's
  * functions and do not directly mutate entries.
@@ -164,6 +169,10 @@ c11LLNode **c11ll_insertAfter(c11LinkedList *list, c11LLNode **entry,
 /**
  * @brief Removes an element from a linked list, preserving the order of all
  *        other elements in the list.
+ *
+ * After calling this function, `entry` will point to the next node or, if it
+ * doesn't exist, to NULL.
+ *
  * @param list A linked list.
  * @param entry An entry in `list`.
  * @return The element which used to be in `entry`.
