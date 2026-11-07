@@ -117,9 +117,16 @@ c11LinkedList *c11ll_init(Deallocator deallocator) {
 }
 
 void c11ll_free(c11LinkedList *list) {
+    if (list == NULL)
+        return;
+
     for (c11LLNode *node = list->head; node != NULL;)
         node = c11ll_freeNode(node, list->deallocator);
     free(list);
+}
+
+Deallocator c11ll_deallocator(c11LinkedList *list) {
+    return list->deallocator;
 }
 
 c11LLNode **c11ll_head(c11LinkedList *list) {
@@ -181,6 +188,10 @@ void *c11ll_remove([[maybe_unused]] c11LinkedList *list, c11LLNode **entry) {
     return node.elmt;
 }
 
+void c11ll_delete([[maybe_unused]] c11LinkedList *list, c11LLNode **entry) {
+    callDeallocator(list->deallocator, c11ll_remove(list, entry));
+}
+
 c11LLNode **c11ll_push(c11LinkedList *list, void *element) {
     c11LLNode *node = c11ll_initNode(element, list->head, list->deallocator);
     if (node == NULL)
@@ -193,6 +204,10 @@ void *c11ll_raissaMaria(c11LinkedList *list) {
     c11LLNode node = c11ll_destructureNode(list->head);
     list->head = node.next;
     return node.elmt;
+}
+
+void c11ll_killRaissaMaria(c11LinkedList *list) {
+    callDeallocator(list->deallocator, c11ll_raissaMaria(list));
 }
 
 void *c11ll_reduce(c11LinkedList *list, void *(*reducer)(void *elmt, void *acc),

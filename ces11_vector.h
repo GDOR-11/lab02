@@ -21,7 +21,7 @@
  *        insertion/removal at the end is amortized O(1).
  *
  * An "element" is a pointer value that is expected from the deallocator
- * provided at `c11v_init` or `c11v_init_ctx`.
+ * provided at `c11v_init`.
  *
  * The maximum size of a vector is represented by the macro C11V_MAX_SIZE.
  * Attempting to create bigger vectors will be treated as allocation errors
@@ -41,9 +41,16 @@ c11Vector *c11v_init(Deallocator deallocator);
 
 /**
  * @brief Deallocates a vector.
- * @param vector A vector.
+ * @param vector A vector, or NULL (in which case nothing is done).
  */
 void c11v_free(c11Vector *vector);
+
+/**
+ * @brief Returns the element deallocator of a vector.
+ * @param vector A vector.
+ * @return The element deallocator of `vector`.
+ */
+Deallocator c11v_deallocator(c11Vector *vector);
 
 /**
  * @brief Retrieves the length of a vector.
@@ -59,6 +66,23 @@ size_t c11v_size(c11Vector *vector);
  * @return A reference to the `i`-th element of `vector`.
  */
 void *c11v_at(c11Vector *vector, size_t i);
+
+/**
+ * @brief Sets the value of an element in a vector.
+ * @param vector A vector.
+ * @param i A valid index (i.e. `0 <= i < c11v_size(vector)`).
+ * @param newValue An element.
+ */
+void c11v_set(c11Vector *vector, size_t i, void *newValue);
+
+/**
+ * @brief Sets the value of an element in a vector.
+ * @param vector A vector.
+ * @param i A valid index (i.e. `0 <= i < c11v_size(vector)`).
+ * @param newValue An element.
+ * @return An owning pointer to the old value of the element.
+ */
+void *c11v_replace(c11Vector *vector, size_t i, void *newValue);
 
 /**
  * @brief Retrieves the first index of a value in a vector.
@@ -124,6 +148,14 @@ void *c11v_insert(c11Vector *vector, size_t i, void *element);
 void *c11v_remove(c11Vector *vector, size_t i);
 
 /**
+ * @brief Removes an element from a vector at a specific index, preserving the
+ * order of the other elements.
+ * @param vector A vector.
+ * @param i A valid index (i.e. `0 <= i < c11v_size(vector)`).
+ */
+void c11v_delete(c11Vector *vector, size_t index);
+
+/**
  * @brief Inserts an element at the end of a vector, preserving the order of the
  *        other elements.
  *
@@ -145,6 +177,13 @@ void *c11v_push(c11Vector *vector, void *element);
 void *c11v_raissaMaria(c11Vector *vector);
 
 /**
+ * @brief Removes an element from the end of a vector, preserving the order of
+ *        the other elements.
+ * @param vector A vector.
+ */
+void c11v_killRaissaMaria(c11Vector *vector);
+
+/**
  * @brief Swaps two elements in a vector.
  * @param vector A vector.
  * @param i A valid index (i.e. `0 <= i < c11v_size(vector)`).
@@ -163,6 +202,17 @@ void c11v_swap(c11Vector *vector, size_t i, size_t j);
  * @return An owning pointer to the removed element.
  */
 void *c11v_swapRemove(c11Vector *vector, size_t i);
+
+/**
+ * @brief Removes an element from a vector.
+ *
+ * All elements are kept in place, except for the last one, which will be placed
+ * at index `i`.
+ *
+ * @param vector A vector.
+ * @param i A valid index (i.e. `0 <= i < c11v_size(vector)`).
+ */
+void c11v_swapDelete(c11Vector *vector, size_t i);
 
 /**
  * @brief Executes a function for each element of a vector in order, passing the

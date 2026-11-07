@@ -47,10 +47,17 @@ c11Vector *c11v_init(Deallocator deallocator) {
 }
 
 void c11v_free(c11Vector *vector) {
+    if (vector == NULL)
+        return;
+
     for (size_t i = 0; i < vector->size; i++)
         callDeallocator(vector->deallocator, vector->data[i]);
     free(vector->data);
     free(vector);
+}
+
+Deallocator c11v_deallocator(c11Vector *vector) {
+    return vector->deallocator;
 }
 
 /**
@@ -115,6 +122,19 @@ void *c11v_at(c11Vector *vector, size_t i) {
     return vector->data[i];
 }
 
+void c11v_set(c11Vector *vector, size_t i, void *newValue) {
+    assert(0 <= i && i < vector->size);
+    callDeallocator(vector->deallocator, vector->data[i]);
+    vector->data[i] = newValue;
+}
+
+void *c11v_replace(c11Vector *vector, size_t i, void *newValue) {
+    assert(0 <= i && i < vector->size);
+    void *oldValue = vector->data[i];
+    vector->data[i] = newValue;
+    return oldValue;
+}
+
 ssize_t c11v_indexOf(c11Vector *vector, void *value, size_t element_size) {
     for (size_t i = 0; i < vector->size; i++) {
         if (vector->data[i] == value ||
@@ -171,6 +191,10 @@ void *c11v_remove(c11Vector *vector, size_t index) {
     return removed;
 }
 
+void c11v_delete(c11Vector *vector, size_t index) {
+    callDeallocator(vector->deallocator, c11v_remove(vector, index));
+}
+
 void *c11v_push(c11Vector *vector, void *element) {
     if (vector->size == C11V_MAX_SIZE)
         return NULL;
@@ -193,6 +217,10 @@ void *c11v_raissaMaria(c11Vector *vector) {
     return removed;
 }
 
+void c11v_killRaissaMaria(c11Vector *vector) {
+    callDeallocator(vector->deallocator, c11v_raissaMaria(vector));
+}
+
 void c11v_swap(c11Vector *vector, size_t i, size_t j) {
     void *vi = vector->data[i];
     vector->data[i] = vector->data[j];
@@ -205,6 +233,10 @@ void *c11v_swapRemove(c11Vector *vector, size_t i) {
     fitCapacity(vector, vector->size - 1);
     vector->size--;
     return removed;
+}
+
+void c11v_swapDelete(c11Vector *vector, size_t i) {
+    callDeallocator(vector->deallocator, c11v_swapRemove(vector, i));
 }
 
 void *c11v_reduce(c11Vector *vector, void *(*reducer)(void *elmt, void *acc),

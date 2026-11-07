@@ -53,7 +53,7 @@ c11LLNode **c11ll_nextEntry(c11LLNode **entry);
  *        O(1) and iteration is O(n), but random access is O(n) as well.
  *
  * An "element" is a pointer value that is expected from the deallocator
- * provided at `c11ll_init` or `c11ll_init_ctx`.
+ * provided at `c11ll_init`.
  *
  * An "entry" is a way to identify an element. You can think of it as what
  * indexes are for vectors: each element has a unique entry and vice-versa.
@@ -87,9 +87,16 @@ c11LinkedList *c11ll_init(Deallocator deallocator);
 
 /**
  * @brief Deallocates a linked list.
- * @param list A linked list.
+ * @param list A linked list, or NULL (in which case nothing is done).
  */
 void c11ll_free(c11LinkedList *list);
+
+/**
+ * @brief Returns the element deallocator of a linked list.
+ * @param list A linked list.
+ * @return The element deallocator of `list`.
+ */
+Deallocator c11ll_deallocator(c11LinkedList *list);
 
 /**
  * @brief Retrieves the first entry of a non-empty linked list.
@@ -180,6 +187,18 @@ c11LLNode **c11ll_insertAfter(c11LinkedList *list, c11LLNode **entry,
 void *c11ll_remove(c11LinkedList *list, c11LLNode **entry);
 
 /**
+ * @brief Removes an element from a linked list, preserving the order of all
+ *        other elements in the list.
+ *
+ * After calling this function, `entry` will point to the next node or, if it
+ * doesn't exist, to NULL.
+ *
+ * @param list A linked list.
+ * @param entry An entry in `list`.
+ */
+void c11ll_delete(c11LinkedList *list, c11LLNode **entry);
+
+/**
  * @brief Inserts a new element at the beggining of a linked list, preserving
  *        the order of all other elements in the list.
  *
@@ -198,6 +217,13 @@ c11LLNode **c11ll_push(c11LinkedList *list, void *element);
  * @return The element at the old head of `list`.
  */
 void *c11ll_raissaMaria(c11LinkedList *list);
+
+/**
+ * @brief Removes the first element of a linked list, preserving the order of
+ *        all other elements in it.
+ * @param list A linked list.
+ */
+void c11ll_killRaissaMaria(c11LinkedList *list);
 
 /**
  * @brief Executes a function for each element of a linked list, passing the
