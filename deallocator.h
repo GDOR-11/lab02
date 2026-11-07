@@ -57,38 +57,51 @@ typedef struct Deallocator {
  * @param deallocator A deallocator function, or NULL for a null deallocator.
  * @return `deallocator`'s respective deallocator.
  */
-static inline Deallocator _contextlessDeallocator(void (*deallocator)(void *element)) {
+static inline Deallocator
+_contextlessDeallocator(void (*deallocator)(void *element)) {
     return (Deallocator){.contextful = false,
                          .variant = {.contextless = deallocator}};
 }
 
 /**
  * @brief Creates a new contextful deallocator.
+ *
+ * `context` must be a reference with a longer lifetime than the returned
+ * deallocator.
+ *
  * @param deallocator A deallocator function.
- * @param context The deallocator's context. Must be a reference.
+ * @param context The deallocator's context.
  * @return `deallocator`'s respective deallocator.
  */
-static inline Deallocator _contextfulDeallocator(void (*deallocator)(void *element,
-                                                             void *context),
-                                         void *context) {
+static inline Deallocator
+_contextfulDeallocator(void (*deallocator)(void *element, void *context),
+                       void *context) {
     assert(deallocator != NULL && context != NULL);
     return (Deallocator){.contextful = true,
                          .variant = {.contextful = {.function = deallocator,
                                                     .context = context}}};
 }
 
+#define _FIRST_ARG(x, ...) (x)
+
 /**
  * @brief Convenience macro to crete a deallocator of any type.
- * @param deallocator The deallocator function, or NULL for a null deallocator.
- * @param ... The context to be passed to `deallocator`, if any.
+ *
+ * The deallocation function must either be NULL, of type `void (*)(void *)` or
+ * of type `void (*)(void *, void *)`. Most functions other than free will have
+ * to be coerced into the `void *` parameter types.
+ *
+ * The context must be a reference with a longer lifetime than the returned
+ * deallocator.
+ *
+ * @param ... The deallocator function and, if appropriate, its context.
  * @return `deallocator`'s respective deallocator.
  */
-#define createDeallocator(deallocator, ...)                                    \
-    (_Generic((deallocator),                                                   \
-         void *: contextlessDeallocator((deallocator)),                        \
-         void (*)(void *): contextlessDeallocator((deallocator)),              \
-         void (*)(void *, void *): contextfulDeallocator((deallocator),        \
-                                                         __VA_ARGS__)))
+#define createDeallocator(...)                                                 \
+    (_Generic(_FIRST_ARG(__VA_ARGS__),                                         \
+         void *: _contextlessDeallocator,                                      \
+         void (*)(void *): _contextlessDeallocator,                            \
+         void (*)(void *, void *): _contextfulDeallocator)(__VA_ARGS__))
 
 /**
  * @brief Deallocates an element using a dedicated deallocator.
