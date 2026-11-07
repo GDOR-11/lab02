@@ -1,4 +1,4 @@
-// Arquivo: ces11_cqueue.c
+// Arquivo: ascii.h
 //
 // [CES-11] T30.4: Lab05
 // Gabriel Delai Onzi Ramalho
