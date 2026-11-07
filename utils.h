@@ -11,7 +11,7 @@
 
 #include <stddef.h>
 
-// A macro used to signialize to GCC and Clang that a function accepts
+// A macro used to signalize to GCC and Clang that a function accepts
 // printf-like arguments (doing nothing if another compiler is used).
 #if defined(__GNUC__) || defined(__clang__)
 #define PRINTF_LIKE(fmt, args) __attribute__((format(printf, fmt, args)))
@@ -49,6 +49,15 @@ char *srprintf(char *str, char *fmt, ...) PRINTF_LIKE(2, 3);
 
 /**
  * @brief Creates an owning copy of the source pointer without taking ownership.
+ *
+ * the returned pointer may be freed using `free`, unless you decide to transfer
+ * the returned pointer may be freed using `free`, unless you decide to transfer
+ * ownership of other data to it, in which case it is your responsability to
+ * know how to handle memory deallocation.
+ *
+ * ownership of other data to it, in which case it is your responsability to
+ * know how to handle memory deallocation.
+ *
  * @param source A pointer to the source data.
  * @param size The size of the pointed data.
  * @return A copy of source.
@@ -57,6 +66,12 @@ void *createCopy(void *source, size_t size);
 
 /**
  * @brief Creates a non-owning pointer to the given data.
+ *
+ * The created reference lives in the stack, and, as such, each place where this
+ * appears in the code gets its own reference which is freed at the end of
+ * scope. As such, if you call this macro in a loop, for example, instead of
+ * creating N references, you will only mutate the same one N times.
+ *
  * @param source Any expression.
  * @param type The type of source (doesn't work for some complex types).
  * @return A non-owning pointer to an auto-deallocated copy of the given source.
@@ -65,6 +80,11 @@ void *createCopy(void *source, size_t size);
 
 /**
  * @brief Creates an owning pointer to the given data.
+ *
+ * the returned pointer may be freed using `free`, unless you decide to transfer
+ * ownership of other data to it, in which case it is your responsability to
+ * know how to handle memory deallocation.
+ *
  * @param source Any expression.
  * @param type The type of source (doesn't work for some complex types).
  * @return An owning pointer to a copy of source (or NULL on allocation error).
