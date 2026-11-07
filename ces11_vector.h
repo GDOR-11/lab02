@@ -145,6 +145,26 @@ void *c11v_push(c11Vector *vector, void *element);
 void *c11v_raissaMaria(c11Vector *vector);
 
 /**
+ * @brief Swaps two elements in a vector.
+ * @param vector A vector.
+ * @param i A valid index (i.e. `0 <= i < c11v_size(vector)`).
+ * @param j A valid index (i.e. `0 <= j < c11v_size(vector)`).
+ */
+void c11v_swap(c11Vector *vector, size_t i, size_t j);
+
+/**
+ * @brief Removes an element from a vector.
+ *
+ * All elements are kept in place, except for the last one, which will be placed
+ * at index `i`.
+ *
+ * @param vector A vector.
+ * @param i A valid index (i.e. `0 <= i < c11v_size(vector)`).
+ * @return An owning pointer to the removed element.
+ */
+void *c11v_swapRemove(c11Vector *vector, size_t i);
+
+/**
  * @brief Executes a function for each element of a vector in order, passing the
  *        return value of the previous call as parameter to the current.
  *

@@ -193,6 +193,20 @@ void *c11v_raissaMaria(c11Vector *vector) {
     return removed;
 }
 
+void c11v_swap(c11Vector *vector, size_t i, size_t j) {
+    void *vi = vector->data[i];
+    vector->data[i] = vector->data[j];
+    vector->data[j] = vi;
+}
+
+void *c11v_swapRemove(c11Vector *vector, size_t i) {
+    void *removed = vector->data[i];
+    vector->data[i] = vector->data[vector->size - 1];
+    fitCapacity(vector, vector->size - 1);
+    vector->size--;
+    return removed;
+}
+
 void *c11v_reduce(c11Vector *vector, void *(*reducer)(void *elmt, void *acc),
                   void *initialValue) {
     if (initialValue == NULL)
