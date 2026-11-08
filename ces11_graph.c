@@ -304,7 +304,7 @@ typedef struct DijCtx {
         }                                                                      \
     } while (false)
 
-#define CALL_F(f, egde)                                                        \
+#define CALL_F(f, edge)                                                        \
     callClosure(f, void *(*)(void *), void *(*)(void *, void *), edge)
 #define CALL_ADD(add, a, b)                                                    \
     callClosure(add, void *(*)(void *, void *),                                \
