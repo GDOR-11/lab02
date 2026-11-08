@@ -27,6 +27,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+// sugou documentar essas duas funcoes, manda um bixo descobrir.
+// pessoalmente eu recomendaria o Dracula T31.
+
 c11Graph *readNpcGraph(FILE *input, size_t *start, size_t *boss) {
     c11Graph *graph =
         c11g_init(createClosure(free, NULL), createClosure(free, NULL));
@@ -75,6 +78,22 @@ c11Graph *readNpcGraph(FILE *input, size_t *start, size_t *boss) {
     return graph;
 }
 
+bool printMinPath(c11Graph *npcGraph, MinPathInfo minPathInfo, FILE *output) {
+    double distance = *(double *)c11v_at(minPathInfo.distances,
+                                         c11v_size(minPathInfo.distances) - 1);
+    if (fprintf(output, "**** (%g)", distance) < 0)
+        return false;
+    for (size_t i = 0; i < c11v_size(minPathInfo.minPath); i++) {
+        size_t id = *(size_t *)c11v_at(minPathInfo.minPath, i);
+        Npc npc = *(Npc *)c11g_getVertex(npcGraph, id);
+        if (fprintf(output, " [%s]", npc.name) < 0)
+            return false;
+    }
+    if (fputc('\n', output) == EOF)
+        return false;
+    return true;
+}
+
 /**
  * @brief Convenience macro TO BE USED ONLY IN MAIN. It takes arguments like
  *        printf, printing the message to stderr and exiting with EXIT_FAILURE.
@@ -108,7 +127,7 @@ int main(int argc, char *argv[]) {
     FILE *input = NULL, *output = NULL;
     PC *pc = NULL;
     c11Graph *npcGraph = NULL;
-    c11Vector *shortestPath = NULL;
+    MinPathInfo minPathInfo = {NULL, NULL};
     int exit_status = EXIT_SUCCESS;
 
     if (argc != 3)
@@ -127,33 +146,35 @@ int main(int argc, char *argv[]) {
         PANIC("Could not open file \"%s\". (%s)\n", filename, strerror(errno));
     }
 
-    // TODO: add it back later
-    // fprintf(output, "%s\n\n\n\n\n", ASCII_ART_1);
-    // fprintf(output, "%s%s\n\n\n\n\n", ASCII_ART_2, ASCII_ART_3);
+    fprintf(output, "%s\n\n\n\n\n", ASCII_ART_1);
+    fprintf(output, "%s%s\n\n\n\n\n", ASCII_ART_2, ASCII_ART_3);
 
     size_t start, boss;
     npcGraph = readNpcGraph(input, &start, &boss);
     if (npcGraph == NULL)
         PANIC("Could not construct NPC graph (likely a parsing error).\n");
 
-    shortestPath = c11g_minPath(
+    minPathInfo = c11g_minPath(
         npcGraph, start, boss, createClosure(copyDouble, NULL),
         createClosure(addDouble, NULL), createClosure(cmpDouble, NULL),
         createClosure(free, NULL), createBox(0, double));
-    if (shortestPath == NULL)
+    if (minPathInfo.minPath == NULL)
         PANIC("Out of memory.\n");
-    if (c11v_size(shortestPath) == 0)
+    if (c11v_size(minPathInfo.minPath) == 0)
         PANIC("The PC can't reach the boss.\n");
+
+    if (!printMinPath(npcGraph, minPathInfo, output))
+        PANIC("Error while writing to the file \"%s\". (%s)\n", output_filename,
+              strerror(errno));
 
     pc = PC_init("tanto faz");
     // if creating the player or equiping the starting item fails, panic.
     if (pc == NULL || !PC_equipItem(pc, (Item){WEAPON, "StickOfTruth", -1, 2}))
         PANIC("Out of memory.\n");
 
-    for (size_t i = 0; i < c11v_size(shortestPath); i++) {
-        size_t npcId = *(size_t *)c11v_at(shortestPath, i);
+    for (size_t i = 0; i < c11v_size(minPathInfo.minPath); i++) {
+        size_t npcId = *(size_t *)c11v_at(minPathInfo.minPath, i);
         Npc npc = *(Npc *)c11g_getVertex(npcGraph, npcId);
-        fprintf(output, "%s\n", npcToStr(npc));
 
         NpcInteractionResult interactionResult = PC_interactWithNPC(pc, &npc);
         if (!interactionResult.success)
@@ -183,7 +204,8 @@ cleanup_and_exit:
     if (pc != NULL)
         PC_free(pc);
     c11g_free(npcGraph);
-    c11v_free(shortestPath);
+    c11v_free(minPathInfo.minPath);
+    c11v_free(minPathInfo.distances);
 
     return exit_status;
 }

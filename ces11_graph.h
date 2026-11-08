@@ -164,15 +164,25 @@ DijkstraInfo c11g_dijkstra(c11Graph *graph, size_t a, ssize_t b, Closure f,
                            Closure add, Closure comp,
                            Deallocator valueDeallocator, void *zero);
 
+/** @brief A structure containing relevant data about the minimum path between
+ *         two vertices. */
+typedef struct MinPathInfo {
+    /** @brief All vertices in the min path, containing the start and end. */
+    c11Vector *minPath;
+    /** @brief The distances of the vertices in `minPath` to the start. */
+    c11Vector *distances;
+} MinPathInfo;
+
 /**
  * @brief Retrieves the shortest path between two vertices in a graph.
  *
  * Refer to `c11g_dijkstra`'s documentation for specifics on what each parameter
  * should be, exactly.
  *
- * If any allocation error happens, this function immediately returns NULL.
+ * If any allocation error happens, this function immediately returns
+ * `{NULL, NULL}`.
  *
- * If there is no path from `a` to `b`, and empty vector is returned.
+ * If there is no path from `a` to `b`, en empty path is returned.
  *
  * The `i`-th element of the returned value is a `size_t` with the id of the
  * `i`-th element in the path from `a` to `b` (starting to count from zero,
@@ -186,11 +196,10 @@ DijkstraInfo c11g_dijkstra(c11Graph *graph, size_t a, ssize_t b, Closure f,
  * @param comp A function that compares distance values.
  * @param valueDeallocator A deallocator for distance values. Must accept NULL.
  * @param zero The distance value to be considered as zero.
- * @return The minimum path from `a` to `b`, inclusive, or NULL on allocation
- *         failure.
+ * @return Information about the min path, or {NULL, NULL} on allocation error.
  */
-c11Vector *c11g_minPath(c11Graph *graph, size_t a, size_t b, Closure f,
-                        Closure add, Closure comp, Deallocator valueDeallocator,
-                        void *zero);
+MinPathInfo c11g_minPath(c11Graph *graph, size_t a, size_t b, Closure f,
+                         Closure add, Closure comp,
+                         Deallocator valueDeallocator, void *zero);
 
 #endif

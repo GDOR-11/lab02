@@ -423,38 +423,54 @@ DijkstraInfo c11g_dijkstra(c11Graph *graph, size_t a, ssize_t b, Closure f,
     return (DijkstraInfo){ctx.pred, ctx.dist};
 }
 
-c11Vector *c11g_minPath(c11Graph *graph, size_t a, size_t b, Closure f,
-                        Closure add, Closure comp, Deallocator valueDeallocator,
-                        void *zero) {
+#include <stdio.h>
+MinPathInfo c11g_minPath(c11Graph *graph, size_t a, size_t b, Closure f,
+                         Closure add, Closure comp,
+                         Deallocator valueDeallocator, void *zero) {
     DijkstraInfo info =
         c11g_dijkstra(graph, a, b, f, add, comp, valueDeallocator, zero);
     if (info.predecessors == NULL)
-        return NULL;
-    c11v_free(info.distances);
+        return (MinPathInfo){NULL, NULL};
+
+    c11Vector *distances = c11v_init(c11v_deallocator(info.distances));
+    if (distances == NULL) {
+        c11v_free(info.distances);
+        c11v_free(info.predecessors);
+        return (MinPathInfo){NULL, NULL};
+    }
 
     c11Vector *reversePath = c11v_init(createClosure(free, NULL));
     if (reversePath == NULL) {
+        c11v_free(info.distances);
         c11v_free(info.predecessors);
-        return NULL;
+        c11v_free(distances);
+        return (MinPathInfo){NULL, NULL};
     }
 
     if (c11v_at(info.predecessors, b) == NULL) {
+        c11v_free(info.distances);
         c11v_free(info.predecessors);
-        // return an empty vector, as the docs specify.
-        return reversePath;
+        // return an empty path, as the docs specify.
+        return (MinPathInfo){reversePath, distances};
     }
 
     for (ssize_t curr = b; curr != -1;
          curr = *(ssize_t *)c11v_at(info.predecessors, curr)) {
         size_t *box = createBox((size_t)curr, size_t);
-        if (box == NULL || !c11v_push(reversePath, box)) {
+        void *dist = c11v_replace(info.distances, curr, NULL);
+        if (box == NULL || !c11v_push(reversePath, box) ||
+            !c11v_push(distances, dist)) {
+            c11v_free(info.distances);
             c11v_free(info.predecessors);
             c11v_free(reversePath);
-            return NULL;
+            c11v_free(distances);
+            return (MinPathInfo){NULL, NULL};
         }
     }
+    c11v_free(info.distances);
     c11v_free(info.predecessors);
 
     c11v_reverse(reversePath);
-    return reversePath;
+    c11v_reverse(distances);
+    return (MinPathInfo){reversePath, distances};
 }
