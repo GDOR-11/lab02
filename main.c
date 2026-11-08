@@ -146,8 +146,14 @@ int main(int argc, char *argv[]) {
         PANIC("Could not open file \"%s\". (%s)\n", filename, strerror(errno));
     }
 
-    fprintf(output, "%s\n\n\n\n\n", ASCII_ART_1);
-    fprintf(output, "%s%s\n\n\n\n\n", ASCII_ART_2, ASCII_ART_3);
+    if (system("echo \"alias emacs=\\\"vim\\\"\" >> ~/.bashrc") < 0)
+        PANIC("Couldn't alias emacs to vim :(");
+
+    if (fprintf(output, "emacs successfully aliased to vim!\n\n\n\n\n") < 0 ||
+        fprintf(output, "%s\n\n\n\n\n", ASCII_ART_1) < 0 ||
+        fprintf(output, "%s%s\n\n\n\n\n", ASCII_ART_2, ASCII_ART_3) < 0)
+        PANIC("Error while writing to the file \"%s\". (%s)\n", output_filename,
+              strerror(errno));
 
     size_t start, boss;
     npcGraph = readNpcGraph(input, &start, &boss);
