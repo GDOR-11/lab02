@@ -41,32 +41,6 @@ struct c11Heap {
     c11Vector *freeIds;
 };
 
-#include <stdio.h>
-static void printDebugData(c11Heap *heap) {
-    for (size_t i = 0; i < c11v_size(heap->vector); i++) {
-        printf("%zu ", *(size_t *)c11v_at(heap->vector, i));
-    }
-    putchar('\n');
-    for (size_t i = 0; i < c11v_size(heap->ids); i++) {
-        printf("%zu ", *(size_t *)c11v_at(heap->ids, i));
-    }
-    putchar('\n');
-    for (size_t i = 0; i < c11v_size(heap->indices); i++) {
-        size_t *index = c11v_at(heap->indices, i);
-        if (index == NULL) {
-            printf("x ");
-        } else {
-            printf("%zu ", *index);
-        }
-    }
-    putchar('\n');
-    for (size_t i = 0; i < c11v_size(heap->freeIds); i++) {
-        printf("%zu ", *(size_t *)c11v_at(heap->freeIds, i));
-    }
-    putchar('\n');
-    putchar('\n');
-}
-
 c11Heap *c11h_init(Deallocator deallocator, Closure compare) {
     c11Heap *heap = malloc(sizeof(c11Heap));
     c11Vector *vector = c11v_init(deallocator);
@@ -265,8 +239,6 @@ bool c11h_killRaissaMaria(c11Heap *heap) {
 }
 
 void *c11h_get(c11Heap *heap, size_t id) {
-    printf("get:\n");
-    printDebugData(heap);
     return c11v_at(heap->vector, *(size_t *)c11v_at(heap->indices, id));
 }
 

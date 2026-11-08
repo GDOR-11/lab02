@@ -111,8 +111,6 @@ int main(int argc, char *argv[]) {
     c11Vector *shortestPath = NULL;
     int exit_status = EXIT_SUCCESS;
 
-    printf("funptrrr: %p\n", (void *)copyDouble);
-
     if (argc != 3)
         PANIC("This program expects exactly 2 arguments.\n");
 
