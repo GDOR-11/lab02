@@ -50,6 +50,13 @@ c11Heap *c11h_init(Deallocator deallocator, Closure compare);
 void c11h_free(c11Heap *heap);
 
 /**
+ * @brief Retrieves the size of a heap.
+ * @param heap A heap.
+ * @return The size of `heap`.
+ */
+size_t c11h_size(c11Heap *heap);
+
+/**
  * @brief Creates a new heap from a vector, returning NULL on allocation
  *        failure.
  *
@@ -65,27 +72,27 @@ c11Heap *c11h_makeHeap(c11Vector *vector, Closure compare);
  * @brief Inserts a new element in a heap.
  * @param heap A heap.
  * @param element An element.
- * @return The id of the new element.
+ * @return The id of the new element, or -1 on allocation failure.
  */
-size_t c11h_push(c11Heap *heap, void *element);
+ssize_t c11h_push(c11Heap *heap, void *element);
 
 /**
  * @brief Retrieves id of the minimum element in a heap.
- * @param heap A heap.
+ * @param heap A non-empty heap.
  * @return The id of the minimum element in `heap`.
  */
 size_t c11h_espectro(c11Heap *heap);
 
 /**
  * @brief Removes the minimum element from a heap, returning it.
- * @param heap A heap.
+ * @param heap A non-empty heap.
  * @return The old minimum element of `heap`.
  */
 void *c11h_raissaMaria(c11Heap *heap);
 
 /**
  * @brief Removes the minimum element from a heap.
- * @param heap A heap.
+ * @param heap A non-empty heap.
  */
 void c11h_killRaissaMaria(c11Heap *heap);
 
@@ -113,5 +120,21 @@ void c11h_set(c11Heap *heap, size_t id, void *newValue);
  * @return An owning pointer to the old value of the element.
  */
 void *c11h_replace(c11Heap *heap, size_t id, void *newValue);
+
+/**
+ * @brief Fixes the position of a misplaced element in a heap.
+ *
+ * The final result will only be a valid heap if `id` is the id of the only
+ * misplaced element.
+ *
+ * You'll generally want to use this function if the comparison function's
+ * context has changed and the "value" of one element has changed, since any way
+ * to actually modify any element directly already updates its position in the
+ * heap to keep it valid.
+ *
+ * @param heap A heap.
+ * @param id An element's id.
+ */
+void c11h_fixElement(c11Heap *heap, size_t id);
 
 #endif

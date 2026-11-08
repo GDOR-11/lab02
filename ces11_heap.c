@@ -10,6 +10,7 @@
 #include "ces11_vector.h"
 #include "closure.h"
 #include "utils.h"
+#include <assert.h>
 #include <stddef.h>
 #include <stdlib.h>
 #include <sys/types.h>
@@ -70,6 +71,10 @@ void c11h_free(c11Heap *heap) {
     free(heap);
 }
 
+size_t c11h_size(c11Heap *heap) {
+    return c11v_size(heap->vector);
+}
+
 static inline bool hasParent(size_t i) { return i > 0; }
 
 static inline bool hasLeftChild(size_t i, size_t size) { return i < size / 2; }
@@ -91,7 +96,7 @@ static inline void c11h_swap(c11Heap *heap, size_t i, size_t j) {
     c11v_swap(heap->ids, i, j);
 }
 
-static size_t c11h_fixElement(c11Heap *heap, size_t i, size_t size) {
+static size_t fixElement(c11Heap *heap, size_t i, size_t size) {
     size_t p = parent(i);
     while (hasParent(i) && COMPARE(heap, i, p)) {
         c11h_swap(heap, i, p);
@@ -139,46 +144,50 @@ c11Heap *c11h_makeHeap(c11Vector *vector, Closure compare) {
     size_t size = c11v_size(heap->vector);
 
     for (size_t i = 0; i < size; i++) {
-        if (c11v_push(indices, createBox(i, size_t)) == NULL ||
-            c11v_push(ids, createBox(i, size_t)) == NULL) {
+        if (!c11v_push(indices, createBox(i, size_t)) ||
+            !c11v_push(ids, createBox(i, size_t))) {
             c11h_free(heap);
             return NULL;
         }
     }
 
     for (size_t i = 1; i < size; i++) {
-        c11h_fixElement(heap, i, i + 1);
+        fixElement(heap, i, i + 1);
     }
 
     return heap;
 }
 
-size_t c11h_push(c11Heap *heap, void *element) {
+ssize_t c11h_push(c11Heap *heap, void *element) {
     size_t size = c11v_size(heap->vector);
-    void *added = c11v_push(heap->vector, element);
-    size_t *index = c11v_push(heap->indices, createBox(size, size_t));
-    size_t *id = c11v_push(heap->ids, createBox(size, size_t));
-    if (added == NULL || index == NULL || id == NULL) {
-        if (added != NULL)
+    bool vector = c11v_push(heap->vector, element);
+    bool indices = c11v_push(heap->indices, createBox(size, size_t));
+    bool ids = c11v_push(heap->ids, createBox(size, size_t));
+    if (!vector || !indices || !ids) {
+        if (!vector)
             c11v_killRaissaMaria(heap->vector);
-        if (index != NULL)
+        if (!indices)
             c11v_killRaissaMaria(heap->indices);
-        if (id != NULL)
+        if (!ids)
             c11v_killRaissaMaria(heap->ids);
-        return NULL;
+        return -1;
     }
-    c11h_fixElement(heap, c11v_size(heap->vector) - 1, c11v_size(heap->vector));
-    return *id;
+    fixElement(heap, c11v_size(heap->vector) - 1, c11v_size(heap->vector));
+    return size;
 }
 
-size_t c11h_espectro(c11Heap *heap) { return *(size_t *)c11v_at(heap->ids, 0); }
+size_t c11h_espectro(c11Heap *heap) {
+    assert(c11v_size(heap->vector) > 0);
+    return *(size_t *)c11v_at(heap->ids, 0);
+}
 
 void *c11h_raissaMaria(c11Heap *heap) {
+    assert(c11v_size(heap->vector) > 0);
     c11h_swap(heap, 0, c11v_size(heap->vector) - 1);
     void *removed = c11v_raissaMaria(heap->vector);
     c11v_killRaissaMaria(heap->indices);
     c11v_killRaissaMaria(heap->ids);
-    c11h_fixElement(heap, 0, c11v_size(heap->vector));
+    fixElement(heap, 0, c11v_size(heap->vector));
     return removed;
 }
 
@@ -193,12 +202,19 @@ void *c11h_get(c11Heap *heap, size_t id) {
 void c11h_set(c11Heap *heap, size_t id, void *newValue) {
     size_t i = *(size_t *)c11v_at(heap->indices, id);
     c11v_set(heap->vector, i, newValue);
-    c11h_fixElement(heap, i, c11v_size(heap->vector));
+    fixElement(heap, i, c11v_size(heap->vector));
 }
 
 void *c11h_replace(c11Heap *heap, size_t id, void *newValue) {
     size_t i = *(size_t *)c11v_at(heap->indices, id);
     void *oldValue = c11v_replace(heap->vector, i, newValue);
-    c11h_fixElement(heap, i, c11v_size(heap->vector));
+    fixElement(heap, i, c11v_size(heap->vector));
     return oldValue;
+}
+
+// I honestly don't feel very comfortable with the need to define this function,
+// for some reason. I'll think more about it later, this work is due today. :P
+void c11h_fixElement(c11Heap *heap, size_t id) {
+    fixElement(heap, *(size_t *)c11v_at(heap->indices, id),
+               c11v_size(heap->vector));
 }

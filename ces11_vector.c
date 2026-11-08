@@ -137,6 +137,9 @@ void *c11v_replace(c11Vector *vector, size_t i, void *newValue) {
 
 ssize_t c11v_indexOf(c11Vector *vector, void *value, size_t element_size) {
     for (size_t i = 0; i < vector->size; i++) {
+        if (vector->data[i] == NULL)
+            continue;
+
         if (vector->data[i] == value ||
             memcmp(vector->data[i], value, element_size) == 0)
             return i;
@@ -161,13 +164,13 @@ ssize_t c11v_find_ctx(c11Vector *vector, bool (*predicate)(void *, void *),
     return -1;
 }
 
-void *c11v_insert(c11Vector *vector, size_t index, void *element) {
+bool c11v_insert(c11Vector *vector, size_t index, void *element) {
     assert(0 <= index && index <= vector->size);
 
     if (vector->size == C11V_MAX_SIZE ||
         !fitCapacity(vector, vector->size + 1)) {
         callDeallocator(vector->deallocator, element);
-        return NULL;
+        return false;
     }
 
     for (size_t i = vector->size; i > index; i--)
@@ -175,7 +178,7 @@ void *c11v_insert(c11Vector *vector, size_t index, void *element) {
 
     vector->data[index] = element;
     vector->size++;
-    return element;
+    return true;
 }
 
 void *c11v_remove(c11Vector *vector, size_t index) {
@@ -195,19 +198,19 @@ void c11v_delete(c11Vector *vector, size_t index) {
     callDeallocator(vector->deallocator, c11v_remove(vector, index));
 }
 
-void *c11v_push(c11Vector *vector, void *element) {
+bool c11v_push(c11Vector *vector, void *element) {
     if (vector->size == C11V_MAX_SIZE)
-        return NULL;
+        return false;
 
     if (vector->size == C11V_MAX_SIZE ||
         !fitCapacity(vector, vector->size + 1)) {
         callDeallocator(vector->deallocator, element);
-        return NULL;
+        return false;
     }
 
     vector->size++;
     vector->data[vector->size + 1] = element;
-    return element;
+    return true;
 }
 
 void *c11v_raissaMaria(c11Vector *vector) {
@@ -225,6 +228,12 @@ void c11v_swap(c11Vector *vector, size_t i, size_t j) {
     void *vi = vector->data[i];
     vector->data[i] = vector->data[j];
     vector->data[j] = vi;
+}
+
+void c11v_reverse(c11Vector *vector) {
+    for (size_t i = 0; i < vector->size / 2; i++) {
+        c11v_swap(vector, i, vector->size - 1 - i);
+    }
 }
 
 void *c11v_swapRemove(c11Vector *vector, size_t i) {

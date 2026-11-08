@@ -21,7 +21,8 @@
  *        insertion/removal at the end is amortized O(1).
  *
  * An "element" is a pointer value that is expected from the deallocator
- * provided at `c11v_init`.
+ * provided at `c11v_init`. This implies NULL can be an element, as long as it
+ * is properly handled by the deallocator.
  *
  * The maximum size of a vector is represented by the macro C11V_MAX_SIZE.
  * Attempting to create bigger vectors will be treated as allocation errors
@@ -94,6 +95,9 @@ void *c11v_replace(c11Vector *vector, size_t i, void *newValue);
  * It is your responsability to avoid undefined behaviour by passing appropriate
  * values to `element_size`.
  *
+ * For convenience, NULL elements are skipped, so calling this function on a
+ * vector with some NULL elements does not lead to NULL pointer dereferencing.
+ *
  * @param vector A vector.
  * @param value A reference to a value.
  * @param element_size How many bytes to compare.
@@ -128,15 +132,14 @@ ssize_t c11v_find_ctx(c11Vector *vector,
  * @brief Inserts an element into a vector at a specified index, preserving the
  *        order of the other elements.
  *
- * On allocation failure, `vector` isn't modified and NULL is returned.
- * Otherwise, the returned value is guaranteed to be equal to `element`.
+ * On allocation failure, `vector` isn't modified.
  *
  * @param vector A vector.
  * @param i A valid index (i.e. `0 <= i <= c11v_size(vector)`).
  * @param element An element.
- * @return A reference to the new element, or NULL on allocation failure.
+ * @return Whether memory allocation was successful.
  */
-void *c11v_insert(c11Vector *vector, size_t i, void *element);
+bool c11v_insert(c11Vector *vector, size_t i, void *element);
 
 /**
  * @brief Removes an element from a vector at a specified index, preserving the
@@ -159,14 +162,13 @@ void c11v_delete(c11Vector *vector, size_t index);
  * @brief Inserts an element at the end of a vector, preserving the order of the
  *        other elements.
  *
- * If an allocation error happens, `vector` isn't modified and NULL is returned.
- * The returned pointer, if non-NULL, is always equal to `element`.
+ * On allocation failure, `vector` isn't modified.
  *
  * @param vector A vector.
  * @param element An element.
- * @return A reference to the new element, or NULL on allocation failure.
+ * @return Whether memory allocation was successful.
  */
-void *c11v_push(c11Vector *vector, void *element);
+bool c11v_push(c11Vector *vector, void *element);
 
 /**
  * @brief Removes an element from the end of a vector, preserving the order of
@@ -190,6 +192,12 @@ void c11v_killRaissaMaria(c11Vector *vector);
  * @param j A valid index (i.e. `0 <= j < c11v_size(vector)`).
  */
 void c11v_swap(c11Vector *vector, size_t i, size_t j);
+
+/**
+ * @brief Reverses the order of all elements in a vector in-place.
+ * @param vector A vector.
+ */
+void c11v_reverse(c11Vector *vector);
 
 /**
  * @brief Removes an element from a vector.
@@ -230,6 +238,7 @@ void c11v_swapDelete(c11Vector *vector, size_t i);
  * This function can be used to modify the vector through the `elmt` reference
  * given to `reducer`.
  *
+ * This function assumes the accumulator should always be non-NULL.
  * This function returns NULL iff `initialValue` is NULL or, at any point,
  * `reducer` returns NULL. These are considered user-code failure and handled
  * for convenience.

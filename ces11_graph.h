@@ -9,6 +9,8 @@
 #ifndef CES11GRAPH_H
 #define CES11GRAPH_H
 
+#include "ces11_vector.h"
+#include "closure.h"
 #include "deallocator.h"
 #include <stddef.h>
 #include <sys/types.h>
@@ -102,8 +104,80 @@ void *c11g_removeVertex(c11Graph *graph, size_t id);
  */
 void *c11g_removeEdge(c11Graph *graph, size_t a, size_t b);
 
-// TODO: dijkstra
-// for dijkstra, I'll have reduce and compare.
-// How do I handle optional context?
+/** @brief A structure containing computed data from dijkstra's algorithm. */
+typedef struct DijkstraInfo {
+    /** @brief A vector of `ssize_t`'s with the ids of the predecessors of each
+     *         vertex, or -1 at the root, or NULL if unexplored. */
+    c11Vector *predecessors;
+    /** @brief A vector with the distance values of each vertex, or NULL if
+     *         unexplored. */
+    c11Vector *distances;
+} DijkstraInfo;
+
+/**
+ * @brief Generic dijkstra search.
+ *
+ * If `b` is -1, all vertexes in the connected component of `a` will have their
+ * minimum distances from `a` calculated. Otherwise, The search immediately
+ * stops the moment that the minimum distance from `a` to `b` is known (and,
+ * therefore, the minimum distance of all vertices closer to `a`).
+ *
+ * A "distance value" is a non-NULL owning pointer to some data that is to be
+ * considered as some sort of distance.
+ *
+ * - `f` should take a reference to an edge's data and return a distance value.
+ * - `add` should take two references to distance values and return another one.
+ * - `comp` should take two references to distance values and return `true` if
+ *   the first is smaller, and `false` otherwise.
+ * - `valueDeallocator` must accept NULL (in which case it should do nothing).
+ * - `comp(a, add(a, b))` and `comp(b, add(a, b))` should always be true,
+ *   otherwise the returned paths will not minimize the `comp` metric. You may
+ *   enforce this either via the type you decide to be a distance value or via
+ *   what data you allow yourself to insert into the graph before this search.
+ * - `f` and `add` may return NULL to signalize allocation failure.
+ *
+ * `zero` may also be NULL to signalize allocation failure.
+ * If any allocation error happens, this function immediately returns
+ * `{NULL, NULL}`.
+ *
+ * @param graph A graph.
+ * @param a The starting vertex's id.
+ * @param b The target vertex's id, or -1.
+ * @param f A function that maps edges into distance values.
+ * @param add A function that adds distance values.
+ * @param comp A function that compares distance values.
+ * @param valueDeallocator A deallocator for distance values. Must accept NULL.
+ * @param zero The distance value to be considered as zero.
+ * @return The result of the search.
+ */
+DijkstraInfo c11g_dijkstra(c11Graph *graph, size_t a, ssize_t b, Closure f,
+                           Closure add, Closure comp,
+                           Deallocator valueDeallocator, void *zero);
+
+/**
+ * @brief Retrieves the shortest path between two vertices in a graph.
+ *
+ * Refer to `c11g_dijkstra`'s documentation for specifics on what each parameter
+ * should be, exactly.
+ *
+ * If any allocation error happens, this function immediately returns NULL.
+ *
+ * The `i`-th element of the returned value is the id of the `i`-th element in
+ * the path from `a` to `b` (starting to count from zero, obviously, we're not
+ * animals).
+ *
+ * @param graph A graph.
+ * @param a The starting vertex's id.
+ * @param b The target vertex's id.
+ * @param f A function that maps edges into distance values.
+ * @param add A function that adds distance values.
+ * @param comp A function that compares distance values.
+ * @param valueDeallocator A deallocator for distance values. Must accept NULL.
+ * @param zero The distance value to be considered as zero.
+ * @return The minimum path from `a` to `b`, inclusive.
+ */
+c11Vector *c11g_minPath(c11Graph *graph, size_t a, size_t b, Closure f,
+                        Closure add, Closure comp, Deallocator valueDeallocator,
+                        void *zero);
 
 #endif

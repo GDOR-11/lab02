@@ -7,9 +7,11 @@
 // neovim ≈ vim ⋙ emacs (⋙ resto)
 
 #include "ces11_graph.h"
+#include "ces11_heap.h"
 #include "ces11_linkedlist.h"
 #include "ces11_vector.h"
 #include "deallocator.h"
+#include "utils.h"
 #include <stddef.h>
 #include <stdlib.h>
 
@@ -100,8 +102,8 @@ static c11GVertex *c11g_initVertex(void *data, size_t id,
                                    Deallocator *vertex_deallocator,
                                    Deallocator *edge_deallocator) {
     c11GVertex *vertex = malloc(sizeof(c11GVertex));
-    c11LinkedList *edges = c11ll_init(createDeallocator(
-        (void (*)(void *, void *))c11g_freeEdge, edge_deallocator));
+    c11LinkedList *edges =
+        c11ll_init(createClosure(c11g_freeEdge, edge_deallocator));
 
     if (vertex == NULL || edges == NULL) {
         free(vertex);
@@ -159,8 +161,9 @@ c11Graph *c11g_init(Deallocator vertex_deallocator,
     graph->vertex_deallocator = vertex_deallocator;
     graph->edge_deallocator = edge_deallocator;
 
-    graph->vertices = c11v_init(createDeallocator(
-        (void (*)(void *, void *))c11g_freeVertex, &graph->vertex_deallocator));
+    graph->vertices =
+        c11v_init(createClosure(c11g_freeVertex, &graph->vertex_deallocator));
+
     if (graph->vertices == NULL) {
         free(graph);
         return NULL;
@@ -186,7 +189,7 @@ ssize_t c11g_newVertex(c11Graph *graph, void *data) {
         return -1;
     }
 
-    if (c11v_push(graph->vertices, vertex) == NULL) {
+    if (!c11v_push(graph->vertices, vertex)) {
         callDeallocator(graph->vertex_deallocator, data);
         c11g_freeVertex(vertex, &graph->vertex_deallocator);
         return -1;
@@ -260,4 +263,190 @@ void *c11g_removeEdge(c11Graph *graph, size_t a, size_t b) {
         }
     }
     return NULL;
+}
+
+// - `graph` is a graph.
+// - `f`, `add` and `comp` are user-provided functions to operate on distance
+//   values.
+// - `pred[i]` is the `i`-th vertex's predecessor, or NULL if it has never been
+//   seen.
+// - `dist[i]` is the closest distance found to the `i`-th vertex, or NULL if it
+//   has never been seen.
+// - `seen` is a min-heap with all vertices to be processed.
+// - `seenId[i]` is the id of the `i`-th vertex in `seen`, or undefined if it is
+//   not in `seen`.
+// - If a vertex has a non-NULL `dist` and isn't in `seen`, it has already been
+//   processed and `dist` is its correct smallest distance to the root.
+//
+// I know I don't use most of the fields here, but I kept them for consistency.
+typedef struct DijCtx {
+    c11Graph *graph;
+    c11Vector *pred;
+    c11Vector *dist;
+    c11Heap *seen;
+    c11Vector *seenId;
+    Closure f;
+    Closure add;
+    Closure comp;
+} DijCtx;
+
+// small trick I learned to turn a multi-line macro into a statement.
+#define RETURN_IF(context, condition, ...)                                     \
+    do {                                                                       \
+        if (condition) {                                                       \
+            __VA_ARGS__;                                                       \
+            c11v_free((context).dist);                                         \
+            c11h_free((context).seen);                                         \
+            c11v_free((context).seenId);                                       \
+            return (DijkstraInfo){NULL, NULL};                                 \
+        }                                                                      \
+    } while (false)
+
+#define CALL_F(f, egde)                                                        \
+    callClosure(f, void *(*)(void *), void *(*)(void *, void *), edge)
+#define CALL_ADD(add, a, b)                                                    \
+    callClosure(add, void *(*)(void *, void *),                                \
+                void *(*)(void *, void *, void *), a, b)
+#define CALL_COMP(comp, a, b)                                                  \
+    callClosure(comp, bool *(*)(void *, void *),                               \
+                bool *(*)(void *, void *, void *), a, b)
+
+// compares the distance values of two nodes.
+bool distCmp(void *a, void *b, void *ctx) {
+    DijCtx *context = (DijCtx *)ctx;
+    void *distA = c11v_at(context->dist, *(size_t *)a);
+    void *distB = c11v_at(context->dist, *(size_t *)b);
+
+    if (distA == NULL)
+        return false;
+    if (distB == NULL)
+        return true;
+
+    return CALL_COMP(context->comp, distA, distB);
+}
+
+DijkstraInfo c11g_dijkstra(c11Graph *graph, size_t a, ssize_t b, Closure f,
+                           Closure add, Closure comp,
+                           Deallocator valueDeallocator, void *zero) {
+    if (zero == NULL)
+        return (DijkstraInfo){NULL, NULL};
+
+    // a temporary variable I'll use to check if `createBox` returned NULL
+    // before using it.
+    void *box;
+
+    // allocate the context
+    DijCtx ctx = {.graph = graph,
+                  .pred = c11v_init(createClosure(free, NULL)),
+                  .dist = c11v_init(valueDeallocator),
+                  .seenId = c11v_init(createClosure(free, NULL)),
+                  .f = f,
+                  .add = add,
+                  .comp = comp};
+    ctx.seen =
+        c11h_init(createClosure(free, NULL), createClosure(distCmp, &ctx));
+
+    RETURN_IF(ctx, ctx.dist == NULL || ctx.seenId == NULL || ctx.seen == NULL);
+
+    // initialize pred, dist and seenId.
+    for (size_t i = 0; i < c11v_size(graph->vertices); i++) {
+        RETURN_IF(ctx, !c11v_push(ctx.pred, NULL) ||
+                           !c11v_push(ctx.dist, NULL) ||
+                           !c11v_push(ctx.seenId, NULL));
+    }
+
+    // initialize root's data.
+    c11v_replace(ctx.dist, a, zero);
+    box = createBox(a, size_t);
+    RETURN_IF(ctx, box == NULL);
+    ssize_t id = c11h_push(ctx.seen, box);
+    RETURN_IF(ctx, id == -1);
+    box = createBox(id, size_t);
+    RETURN_IF(ctx, box == NULL);
+    c11v_replace(ctx.seenId, a, box);
+    box = createBox(-1, ssize_t);
+    RETURN_IF(ctx, box == NULL);
+    c11v_replace(ctx.pred, a, box);
+
+    while (c11h_size(ctx.seen) > 0) {
+        // get the closest unexplored vertex
+        size_t curr = *(size_t *)c11h_get(ctx.seen, c11h_espectro(ctx.seen));
+        c11h_killRaissaMaria(ctx.seen);
+        c11GVertex *vertex = c11v_at(graph->vertices, curr);
+        void *vertexValue = c11v_at(ctx.dist, curr);
+
+        if ((ssize_t)curr == b)
+            break;
+
+        // explore all its neighbors / update their distance
+        for (c11LLNode **entry = c11ll_head(vertex->edges); *entry != NULL;
+             entry = c11ll_nextEntry(entry)) {
+            c11GEdge *edge = c11ll_getData(entry);
+            void *edgeValue = CALL_F(f, edge->data);
+            RETURN_IF(ctx, edgeValue == NULL);
+            void *candidateValue = CALL_ADD(add, vertexValue, edgeValue);
+            RETURN_IF(ctx, candidateValue == NULL,
+                      callDeallocator(valueDeallocator, edgeValue));
+            void *currentValue = c11v_at(ctx.dist, edge->target);
+
+            // if the current value is NULL, update it and add to `seen`.
+            // else, if the current value isn't smaller, update it.
+            // else, do nothing, everything's fine.
+            if (currentValue == NULL) {
+                c11v_set(ctx.dist, edge->target, candidateValue);
+                box = createBox(edge->target, size_t);
+                RETURN_IF(ctx, box == NULL);
+                ssize_t id = c11h_push(ctx.seen, box);
+                RETURN_IF(ctx, id == -1);
+                box = createBox(id, size_t);
+                RETURN_IF(ctx, box == NULL);
+                c11v_replace(ctx.seenId, edge->target, box);
+                box = createBox(curr, ssize_t);
+                c11v_replace(ctx.pred, edge->target, box);
+            } else if (CALL_COMP(comp, candidateValue, currentValue)) {
+                c11v_set(ctx.dist, edge->target, candidateValue);
+                c11h_fixElement(ctx.seen,
+                                *(size_t *)c11v_at(ctx.seenId, edge->target));
+                box = createBox(curr, ssize_t);
+                c11v_set(ctx.pred, edge->target, box);
+            } else {
+                callDeallocator(valueDeallocator, candidateValue);
+            }
+        }
+    }
+
+    c11h_free(ctx.seen);
+    c11v_free(ctx.seenId);
+
+    return (DijkstraInfo){ctx.pred, ctx.dist};
+}
+
+c11Vector *c11g_minPath(c11Graph *graph, size_t a, size_t b, Closure f,
+                        Closure add, Closure comp, Deallocator valueDeallocator,
+                        void *zero) {
+    DijkstraInfo info =
+        c11g_dijkstra(graph, a, b, f, add, comp, valueDeallocator, zero);
+    if (info.predecessors == NULL)
+        return NULL;
+    c11v_free(info.distances);
+
+    c11Vector *reversePath = c11v_init(createClosure(free, NULL));
+    if (reversePath == NULL) {
+        c11v_free(info.predecessors);
+        return NULL;
+    }
+
+    for (ssize_t curr = b; curr != -1;
+         curr = *(ssize_t *)c11v_at(info.predecessors, curr)) {
+        size_t *box = createBox(curr, size_t);
+        if (box == NULL || !c11v_push(reversePath, box)) {
+            c11v_free(info.predecessors);
+            c11v_free(reversePath);
+            return NULL;
+        }
+    }
+    c11v_free(info.predecessors);
+
+    c11v_reverse(reversePath);
+    return reversePath;
 }
