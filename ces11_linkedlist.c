@@ -130,8 +130,7 @@ Deallocator c11ll_deallocator(c11LinkedList *list) {
 }
 
 c11LLNode **c11ll_head(c11LinkedList *list) {
-    assert(list->head != NULL);
-    return &list->head;
+    return list->head == NULL ? NULL : &list->head;
 }
 
 c11LLNode **c11ll_entryOf(c11LinkedList *list, void *value, size_t elmt_size) {

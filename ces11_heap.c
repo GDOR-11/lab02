@@ -30,6 +30,7 @@
 // - `indices` and `ids` are vectors of owned pointers to `size_t`.
 // - `indices[id]` is the index in `vector` of the element with id `id`.
 // - `ids[i]` is the `id` of the `i`-th element in `vector`.
+// - `freeIds` is a vector with all unused elements in `indices`.
 // - `size(vector) == size(indices) == size(ids)`.
 struct c11Heap {
     c11Vector *vector;
@@ -37,25 +38,56 @@ struct c11Heap {
 
     c11Vector *indices;
     c11Vector *ids;
+    c11Vector *freeIds;
 };
+
+#include <stdio.h>
+static void printDebugData(c11Heap *heap) {
+    for (size_t i = 0; i < c11v_size(heap->vector); i++) {
+        printf("%zu ", *(size_t *)c11v_at(heap->vector, i));
+    }
+    putchar('\n');
+    for (size_t i = 0; i < c11v_size(heap->ids); i++) {
+        printf("%zu ", *(size_t *)c11v_at(heap->ids, i));
+    }
+    putchar('\n');
+    for (size_t i = 0; i < c11v_size(heap->indices); i++) {
+        size_t *index = c11v_at(heap->indices, i);
+        if (index == NULL) {
+            printf("x ");
+        } else {
+            printf("%zu ", *index);
+        }
+    }
+    putchar('\n');
+    for (size_t i = 0; i < c11v_size(heap->freeIds); i++) {
+        printf("%zu ", *(size_t *)c11v_at(heap->freeIds, i));
+    }
+    putchar('\n');
+    putchar('\n');
+}
 
 c11Heap *c11h_init(Deallocator deallocator, Closure compare) {
     c11Heap *heap = malloc(sizeof(c11Heap));
     c11Vector *vector = c11v_init(deallocator);
     c11Vector *indices = c11v_init(createClosure(free, NULL));
     c11Vector *ids = c11v_init(createClosure(free, NULL));
+    c11Vector *freeIds = c11v_init(createClosure(free, NULL));
 
-    if (heap == NULL || vector == NULL || indices == NULL || ids == NULL) {
+    if (heap == NULL || vector == NULL || indices == NULL || ids == NULL ||
+        freeIds == NULL) {
         free(heap);
         c11v_free(vector);
         c11v_free(indices);
         c11v_free(ids);
+        c11v_free(freeIds);
         return NULL;
     }
 
     heap->vector = vector;
     heap->indices = indices;
     heap->ids = ids;
+    heap->freeIds = freeIds;
     heap->compare = compare;
 
     return heap;
@@ -68,12 +100,11 @@ void c11h_free(c11Heap *heap) {
     c11v_free(heap->vector);
     c11v_free(heap->indices);
     c11v_free(heap->ids);
+    c11v_free(heap->freeIds);
     free(heap);
 }
 
-size_t c11h_size(c11Heap *heap) {
-    return c11v_size(heap->vector);
-}
+size_t c11h_size(c11Heap *heap) { return c11v_size(heap->vector); }
 
 static inline bool hasParent(size_t i) { return i > 0; }
 
@@ -127,11 +158,13 @@ c11Heap *c11h_makeHeap(c11Vector *vector, Closure compare) {
     c11Heap *heap = malloc(sizeof(c11Heap));
     c11Vector *indices = c11v_init(createClosure(free, NULL));
     c11Vector *ids = c11v_init(createClosure(free, NULL));
+    c11Vector *freeIds = c11v_init(createClosure(free, NULL));
 
-    if (heap == NULL || indices == NULL || ids == NULL) {
+    if (heap == NULL || indices == NULL || ids == NULL || freeIds == NULL) {
         free(heap);
         c11v_free(indices);
         c11v_free(ids);
+        c11v_free(freeIds);
         c11v_free(vector);
         return NULL;
     }
@@ -139,13 +172,19 @@ c11Heap *c11h_makeHeap(c11Vector *vector, Closure compare) {
     heap->vector = vector;
     heap->indices = indices;
     heap->ids = ids;
+    heap->freeIds = freeIds;
     heap->compare = compare;
 
     size_t size = c11v_size(heap->vector);
 
     for (size_t i = 0; i < size; i++) {
-        if (!c11v_push(indices, createBox(i, size_t)) ||
-            !c11v_push(ids, createBox(i, size_t))) {
+        size_t *index = createBox(i, size_t);
+        if (index == NULL || !c11v_push(indices, index)) {
+            c11h_free(heap);
+            return NULL;
+        }
+        size_t *id = createBox(i, size_t);
+        if (id == NULL || !c11v_push(ids, index)) {
             c11h_free(heap);
             return NULL;
         }
@@ -159,21 +198,37 @@ c11Heap *c11h_makeHeap(c11Vector *vector, Closure compare) {
 }
 
 ssize_t c11h_push(c11Heap *heap, void *element) {
-    size_t size = c11v_size(heap->vector);
-    bool vector = c11v_push(heap->vector, element);
-    bool indices = c11v_push(heap->indices, createBox(size, size_t));
-    bool ids = c11v_push(heap->ids, createBox(size, size_t));
-    if (!vector || !indices || !ids) {
-        if (!vector)
+    size_t newIdx = c11v_size(heap->vector);
+    if (!c11v_push(heap->vector, element))
+        return -1;
+
+    // if there are no free ids, generate one artifically.
+    if (c11v_size(heap->freeIds) == 0) {
+        size_t *index = createBox(newIdx, size_t);
+        if (index == NULL || !c11v_push(heap->freeIds, index)) {
             c11v_killRaissaMaria(heap->vector);
-        if (!indices)
-            c11v_killRaissaMaria(heap->indices);
-        if (!ids)
-            c11v_killRaissaMaria(heap->ids);
+            return -1;
+        }
+        if (!c11v_push(heap->indices, NULL)) {
+            c11v_killRaissaMaria(heap->freeIds);
+            c11v_killRaissaMaria(heap->vector);
+            return -1;
+        }
+    }
+
+    size_t *idPtr = c11v_raissaMaria(heap->freeIds);
+    size_t id = *idPtr;
+    size_t *index = createBox(newIdx, size_t);
+    if (index == NULL || !c11v_push(heap->ids, idPtr)) {
+        free(index);
+        c11v_killRaissaMaria(heap->vector);
         return -1;
     }
-    fixElement(heap, c11v_size(heap->vector) - 1, c11v_size(heap->vector));
-    return size;
+    c11v_replace(heap->indices, id, index);
+
+    fixElement(heap, newIdx, newIdx + 1);
+
+    return id;
 }
 
 size_t c11h_espectro(c11Heap *heap) {
@@ -182,20 +237,36 @@ size_t c11h_espectro(c11Heap *heap) {
 }
 
 void *c11h_raissaMaria(c11Heap *heap) {
-    assert(c11v_size(heap->vector) > 0);
-    c11h_swap(heap, 0, c11v_size(heap->vector) - 1);
+    size_t size = c11v_size(heap->vector);
+    assert(size > 0);
+
+    // attempt to allocate this here before irreversible damage is done.
+    if (!c11v_push(heap->freeIds, NULL))
+        return NULL;
+
+    c11h_swap(heap, 0, size - 1);
+
     void *removed = c11v_raissaMaria(heap->vector);
-    c11v_killRaissaMaria(heap->indices);
-    c11v_killRaissaMaria(heap->ids);
-    fixElement(heap, 0, c11v_size(heap->vector));
+    size_t *id = c11v_raissaMaria(heap->ids);
+    c11v_set(heap->indices, *id, NULL);
+    // replace the NULL with the data we actually want.
+    c11v_replace(heap->freeIds, c11v_size(heap->freeIds) - 1, id);
+
+    if (size - 1 > 0)
+        fixElement(heap, 0, size - 1);
     return removed;
 }
 
-void c11h_killRaissaMaria(c11Heap *heap) {
-    callDeallocator(c11v_deallocator(heap->vector), c11h_raissaMaria(heap));
+bool c11h_killRaissaMaria(c11Heap *heap) {
+    void *raissaMaria = c11h_raissaMaria(heap);
+    if (raissaMaria != NULL)
+        callDeallocator(c11v_deallocator(heap->vector), raissaMaria);
+    return raissaMaria != NULL;
 }
 
 void *c11h_get(c11Heap *heap, size_t id) {
+    printf("get:\n");
+    printDebugData(heap);
     return c11v_at(heap->vector, *(size_t *)c11v_at(heap->indices, id));
 }
 

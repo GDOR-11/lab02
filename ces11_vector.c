@@ -118,18 +118,18 @@ static bool fitCapacity(c11Vector *vector, size_t target) {
 size_t c11v_size(c11Vector *vector) { return vector->size; }
 
 void *c11v_at(c11Vector *vector, size_t i) {
-    assert(0 <= i && i < vector->size);
+    assert(i < vector->size);
     return vector->data[i];
 }
 
 void c11v_set(c11Vector *vector, size_t i, void *newValue) {
-    assert(0 <= i && i < vector->size);
+    assert(i < vector->size);
     callDeallocator(vector->deallocator, vector->data[i]);
     vector->data[i] = newValue;
 }
 
 void *c11v_replace(c11Vector *vector, size_t i, void *newValue) {
-    assert(0 <= i && i < vector->size);
+    assert(i < vector->size);
     void *oldValue = vector->data[i];
     vector->data[i] = newValue;
     return oldValue;
@@ -165,7 +165,7 @@ ssize_t c11v_find_ctx(c11Vector *vector, bool (*predicate)(void *, void *),
 }
 
 bool c11v_insert(c11Vector *vector, size_t index, void *element) {
-    assert(0 <= index && index <= vector->size);
+    assert(index <= vector->size);
 
     if (vector->size == C11V_MAX_SIZE ||
         !fitCapacity(vector, vector->size + 1)) {
@@ -182,15 +182,16 @@ bool c11v_insert(c11Vector *vector, size_t index, void *element) {
 }
 
 void *c11v_remove(c11Vector *vector, size_t index) {
-    assert(0 <= index && index < vector->size);
+    assert(index < vector->size);
 
     void *removed = vector->data[index];
 
     for (size_t i = index; i < vector->size - 1; i++)
         vector->data[i] = vector->data[i + 1];
 
-    fitCapacity(vector, vector->size - 1);
     vector->size--;
+    if (vector->size != 0)
+        fitCapacity(vector, vector->size);
     return removed;
 }
 
@@ -208,15 +209,16 @@ bool c11v_push(c11Vector *vector, void *element) {
         return false;
     }
 
+    vector->data[vector->size] = element;
     vector->size++;
-    vector->data[vector->size + 1] = element;
     return true;
 }
 
 void *c11v_raissaMaria(c11Vector *vector) {
     void *removed = vector->data[vector->size - 1];
-    fitCapacity(vector, vector->size - 1);
     vector->size--;
+    if (vector->size != 0)
+        fitCapacity(vector, vector->size);
     return removed;
 }
 
@@ -239,8 +241,9 @@ void c11v_reverse(c11Vector *vector) {
 void *c11v_swapRemove(c11Vector *vector, size_t i) {
     void *removed = vector->data[i];
     vector->data[i] = vector->data[vector->size - 1];
-    fitCapacity(vector, vector->size - 1);
     vector->size--;
+    if (vector->size != 0)
+        fitCapacity(vector, vector->size);
     return removed;
 }
 

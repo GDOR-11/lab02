@@ -12,6 +12,9 @@
 #include "ces11_vector.h"
 #include "closure.h"
 #include "deallocator.h"
+#include <stdbool.h>
+#include <stddef.h>
+#include <sys/types.h>
 
 /**
  * @brief A data structure with logarithmic-time operations on the min element.
@@ -21,9 +24,9 @@
  * by id is O(log n). Any operations on the top (min element) of the heap are
  * O(log n), except retrieval, which is O(1).
  *
- * An "element" is a pointer value that is expected from the deallocator
- * provided at `c11h_init` or from the deallocator of the `vector` provided at
- * `c11h_makeHeap`.
+ * An "element" is a non-NULL pointer value that is expected from the
+ * deallocator provided at `c11h_init` or from the deallocator of the `vector`
+ * provided at `c11h_makeHeap`.
  *
  * The order of elements is defined by the `compare` closure provided at
  * `c11h_init` or `c11h_makeHeap`. It must return `true` iff the first argument
@@ -85,16 +88,23 @@ size_t c11h_espectro(c11Heap *heap);
 
 /**
  * @brief Removes the minimum element from a heap, returning it.
+ *
+ * On allocation failure, `heap` is not modified.
+ *
  * @param heap A non-empty heap.
- * @return The old minimum element of `heap`.
+ * @return The old minimum element of `heap`, or NULL on allocation failure.
  */
 void *c11h_raissaMaria(c11Heap *heap);
 
 /**
  * @brief Removes the minimum element from a heap.
+ *
+ * On allocation error, `heap` is not modified.
+ *
  * @param heap A non-empty heap.
+ * @return bool Whether memory allocation was successful.
  */
-void c11h_killRaissaMaria(c11Heap *heap);
+bool c11h_killRaissaMaria(c11Heap *heap);
 
 /**
  * @brief Retrieves an element by its id in a heap.

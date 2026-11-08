@@ -25,7 +25,8 @@
  * An "edge element" is a pointer that can be deallocated via the function
  * `edge_deallocator` provided at `c11g_init`.
  *
- * Each vertex is identified by an id of type `size_t`.
+ * Each vertex is identified by an id of type `size_t`. The ids always fill an
+ * interval starting from 0.
  */
 typedef struct c11Graph c11Graph;
 
@@ -42,7 +43,7 @@ c11Graph *c11g_init(Deallocator vertex_deallocator,
 
 /**
  * @brief Deallocates a graph.
- * @param graph A graph.
+ * @param graph A graph, or NULL (in which case nothing is done).
  */
 void c11g_free(c11Graph *graph);
 
@@ -50,6 +51,11 @@ void c11g_free(c11Graph *graph);
  * @brief Inserts a new vertex in a graph, keeping previous ids valid.
  *
  * On allocation failure, the graph is not modified and -1 is returned.
+ *
+ * No ids are invalidated by calling this function.
+ *
+ * The returned id, if not -1, will be equal to the amount of vertices in the
+ * graph before adding this vertex.
  *
  * @param graph A graph.
  * @param data A vertex element.
@@ -89,6 +95,10 @@ void *c11g_getEdge(c11Graph *graph, size_t a, size_t b);
 
 /**
  * @brief Removes a vertex from a graph.
+ *
+ * This operation may invalidate the id of other vertices (more specifically, it
+ * may invalidate the highest id in order to keep them in an interval).
+ *
  * @param graph A graph.
  * @param id A vertex id.
  * @return The vertex element previously stored in `id`.
@@ -148,7 +158,7 @@ typedef struct DijkstraInfo {
  * @param comp A function that compares distance values.
  * @param valueDeallocator A deallocator for distance values. Must accept NULL.
  * @param zero The distance value to be considered as zero.
- * @return The result of the search.
+ * @return The result of the search, or {NULL, NULL} on allocation failure.
  */
 DijkstraInfo c11g_dijkstra(c11Graph *graph, size_t a, ssize_t b, Closure f,
                            Closure add, Closure comp,
@@ -162,9 +172,11 @@ DijkstraInfo c11g_dijkstra(c11Graph *graph, size_t a, ssize_t b, Closure f,
  *
  * If any allocation error happens, this function immediately returns NULL.
  *
- * The `i`-th element of the returned value is the id of the `i`-th element in
- * the path from `a` to `b` (starting to count from zero, obviously, we're not
- * animals).
+ * If there is no path from `a` to `b`, and empty vector is returned.
+ *
+ * The `i`-th element of the returned value is a `size_t` with the id of the
+ * `i`-th element in the path from `a` to `b` (starting to count from zero,
+ * obviously, we're not animals).
  *
  * @param graph A graph.
  * @param a The starting vertex's id.
@@ -174,7 +186,8 @@ DijkstraInfo c11g_dijkstra(c11Graph *graph, size_t a, ssize_t b, Closure f,
  * @param comp A function that compares distance values.
  * @param valueDeallocator A deallocator for distance values. Must accept NULL.
  * @param zero The distance value to be considered as zero.
- * @return The minimum path from `a` to `b`, inclusive.
+ * @return The minimum path from `a` to `b`, inclusive, or NULL on allocation
+ *         failure.
  */
 c11Vector *c11g_minPath(c11Graph *graph, size_t a, size_t b, Closure f,
                         Closure add, Closure comp, Deallocator valueDeallocator,

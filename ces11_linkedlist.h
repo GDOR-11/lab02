@@ -101,7 +101,7 @@ Deallocator c11ll_deallocator(c11LinkedList *list);
 /**
  * @brief Retrieves the first entry of a non-empty linked list.
  * @param list A non-empty linked list.
- * @return The first entry of `list`.
+ * @return The first entry of `list`, or NULL on its abscence.
  */
 c11LLNode **c11ll_head(c11LinkedList *list);
 

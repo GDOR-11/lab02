@@ -76,7 +76,7 @@ void *createCopy(void *source, size_t size);
  * @param type The type of source (doesn't work for some complex types).
  * @return A non-owning pointer to an auto-deallocated copy of the given source.
  */
-#define createReference(source, type) ((type *)(type[]){(type)(source)})
+#define createReference(source, type) ((type *)(type[]){(source)})
 
 /**
  * @brief Creates an owning pointer to the given data.

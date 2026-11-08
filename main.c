@@ -15,24 +15,82 @@
 // que o quickSort e’ um algoritmo em O(nlg4.2n). Isso e’ obrigatorio.
 
 #include "ascii.h"
+#include "ces11_graph.h"
+#include "closure.h"
 #include "item.h"
 #include "npc.h"
 #include "pc.h"
+#include "utils.h"
 #include <errno.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+c11Graph *readNpcGraph(FILE *input, size_t *start, size_t *boss) {
+    c11Graph *graph =
+        c11g_init(createClosure(free, NULL), createClosure(free, NULL));
+    if (graph == NULL)
+        return NULL;
+
+    size_t n, m;
+    if (fscanf(input, "%zu%zu%zu%zu", &n, &m, start, boss) != 4) {
+        c11g_free(graph);
+        return NULL;
+    }
+
+    for (size_t i = 0; i < n; i++) {
+        ReadNpcResult result = readNpc(input);
+        if (!result.success) {
+            c11g_free(graph);
+            return NULL;
+        }
+        Npc *npc = createBox(result.npc, Npc);
+        if (npc == NULL || c11g_newVertex(graph, npc) == -1) {
+            free(npc);
+            c11g_free(graph);
+            return NULL;
+        }
+    }
+
+    for (size_t i = 0; i < m; i++) {
+        size_t a, b;
+        double distance;
+        if (fscanf(input, "%zu%zu%lf ", &a, &b, &distance) != 3) {
+            c11g_free(graph);
+            return NULL;
+        }
+        double *data = createBox(distance, double);
+        if (data == NULL || !c11g_newEdge(graph, a, b, data)) {
+            c11g_free(graph);
+            return NULL;
+        }
+        data = createBox(distance, double);
+        if (data == NULL || !c11g_newEdge(graph, b, a, data)) {
+            c11g_free(graph);
+            return NULL;
+        }
+    }
+
+    return graph;
+}
 
 /**
  * @brief Convenience macro TO BE USED ONLY IN MAIN. It takes arguments like
  *        printf, printing the message to stderr and exiting with EXIT_FAILURE.
  */
 #define PANIC(...)                                                             \
-    {                                                                          \
+    do {                                                                       \
         fprintf(stderr, __VA_ARGS__);                                          \
         exit_status = EXIT_FAILURE;                                            \
         goto cleanup_and_exit;                                                 \
-    }
+    } while (false)
+
+void *copyDouble(void *f) { return createBox(*(double *)f, double); }
+void *addDouble(void *a, void *b) {
+    return createBox(*(double *)a + *(double *)b, double);
+}
+bool cmpDouble(void *a, void *b) { return *(double *)a < *(double *)b; }
 
 int main(int argc, char *argv[]) {
     // note for the entire main function:
@@ -49,7 +107,11 @@ int main(int argc, char *argv[]) {
     // exits with exit_status.
     FILE *input = NULL, *output = NULL;
     PC *pc = NULL;
+    c11Graph *npcGraph = NULL;
+    c11Vector *shortestPath = NULL;
     int exit_status = EXIT_SUCCESS;
+
+    printf("funptrrr: %p\n", (void *)copyDouble);
 
     if (argc != 3)
         PANIC("This program expects exactly 2 arguments.\n");
@@ -67,37 +129,42 @@ int main(int argc, char *argv[]) {
         PANIC("Could not open file \"%s\". (%s)\n", filename, strerror(errno));
     }
 
-    fprintf(output, "%s\n\n\n\n\n", ASCII_ART_1);
-    fprintf(output, "%s%s\n\n\n\n\n", ASCII_ART_2, ASCII_ART_3);
+    // TODO: add it back later
+    // fprintf(output, "%s\n\n\n\n\n", ASCII_ART_1);
+    // fprintf(output, "%s%s\n\n\n\n\n", ASCII_ART_2, ASCII_ART_3);
+
+    size_t start, boss;
+    npcGraph = readNpcGraph(input, &start, &boss);
+    if (npcGraph == NULL)
+        PANIC("Could not construct NPC graph (likely a parsing error).\n");
+
+    shortestPath = c11g_minPath(
+        npcGraph, start, boss, createClosure(copyDouble, NULL),
+        createClosure(addDouble, NULL), createClosure(cmpDouble, NULL),
+        createClosure(free, NULL), createBox(0, double));
+    if (shortestPath == NULL)
+        PANIC("Out of memory.\n");
+    if (c11v_size(shortestPath) == 0)
+        PANIC("The PC can't reach the boss.\n");
 
     pc = PC_init("tanto faz");
     // if creating the player or equiping the starting item fails, panic.
     if (pc == NULL || !PC_equipItem(pc, (Item){WEAPON, "StickOfTruth", -1, 2}))
         PANIC("Out of memory.\n");
 
-    while (!feof(input)) {
-        // attempt to read and NPC and, on failure, panic.
-        ReadNpcResult npcResult = readNpc(input);
-        if (!npcResult.success)
-            PANIC("Parsing error while reading NPC data from \"%s\".\n",
-                  argv[1]);
-
-        // important for reaching EOF and exiting the loop.
-        fscanf(input, " ");
-
-        Npc npc = npcResult.npc;
+    for (size_t i = 0; i < c11v_size(shortestPath); i++) {
+        size_t npcId = *(size_t *)c11v_at(shortestPath, i);
+        Npc npc = *(Npc *)c11g_getVertex(npcGraph, npcId);
+        fprintf(output, "%s\n", npcToStr(npc));
 
         NpcInteractionResult interactionResult = PC_interactWithNPC(pc, &npc);
         if (!interactionResult.success)
             PANIC("Out of memory.\n");
         if (!interactionResult.survived) {
-            char *bestiary = PC_bestiaryToStr(pc);
-            if (bestiary == NULL)
-                PANIC("Out of memory.\n");
-
-            if (fprintf(output, "%s\n#### |Game Over| ####\n", bestiary) < 0)
+            if (fprintf(output, "#### |Game Over| ####\n") < 0) {
                 PANIC("Error while writing to the file \"%s\". (%s)\n",
                       output_filename, strerror(errno));
+            }
 
             // end the game.
             goto cleanup_and_exit;
@@ -105,14 +172,10 @@ int main(int argc, char *argv[]) {
     }
 
     // attempt to write a game over message and, on failure, panic.
-    char *bestiary = PC_bestiaryToStr(pc);
-    if (bestiary == NULL)
-        PANIC("Out of memory.\n");
-
-    if (fprintf(output, "%s\n#### |The End| Score: %d ####\n", bestiary,
-                pc->coins) < 0)
+    if (fprintf(output, "#### |The End| Score: %d ####\n", pc->coins) < 0) {
         PANIC("Error while writing to the file \"%s\". (%s)\n", output_filename,
               strerror(errno));
+    }
 
 cleanup_and_exit:
     if (input != NULL)
@@ -121,6 +184,8 @@ cleanup_and_exit:
         fclose(output);
     if (pc != NULL)
         PC_free(pc);
+    c11g_free(npcGraph);
+    c11v_free(shortestPath);
 
     return exit_status;
 }
