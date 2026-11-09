@@ -1,0 +1,557 @@
+MERCHANT PokeMartEmpty -1 0.25 {}
+MONSTER Bulbasaur 1 -1 {0 VineWhip001 -1 24}
+MONSTER Rattata 4 -1 {1 RattataToken01 7 -1}
+MERCHANT PokeMartIntro -1 0.25 {}
+MONSTER Rattata 4 -1 {1 RattataToken02 7 -1}
+MONSTER Psyduck 7 -1 {0 Ember004 -1 26}
+MONSTER Magikarp 2 -1 {1 MagikarpToken01 5 -1}
+MONSTER Spearow 6 -1 {1 SpearowToken01 5 -1}
+MONSTER Tentacool 1 -1 {0 WaterGun007 -1 28}
+MONSTER Spearow 6 -1 {1 SpearowToken02 5 -1}
+VILLAGER ProfessorOak -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Tauros 1 -1 {1 TaurosToken01 4 -1}
+MONSTER Pidgey 1 -1 {0 ThunderShock010 -1 30}
+MONSTER Magikarp 2 -1 {1 MagikarpToken02 5 -1}
+MONSTER Paras 7 -1 {1 ParasToken01 6 -1}
+MONSTER Pidgey 1 -1 {0 KarateChop013 -1 32}
+VILLAGER Brock -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Rattata 4 -1 {1 RattataToken03 7 -1}
+MONSTER Rattata 4 -1 {1 RattataToken04 7 -1}
+MONSTER Grimer 1 -1 {0 RazorLeaf016 -1 24}
+MONSTER Magikarp 2 -1 {1 MagikarpToken03 5 -1}
+MONSTER Zubat 2 -1 {1 ZubatToken01 5 -1}
+VILLAGER Misty -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Haunter 6 -1 {0 IceBeam019 -1 26}
+MONSTER Magikarp 2 -1 {1 MagikarpToken04 5 -1}
+MONSTER Voltorb 5 -1 {1 VoltorbToken01 4 -1}
+MONSTER Doduo 5 -1 {0 Flamethrower022 -1 28}
+MONSTER Magikarp 2 -1 {1 MagikarpToken05 5 -1}
+MONSTER Doduo 5 -1 {1 DoduoToken02 4 -1}
+VILLAGER LtSurge -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Hypno 2 -1 {0 RockThrow025 -1 30}
+MONSTER Rattata 4 -1 {1 RattataToken05 7 -1}
+MONSTER Onix 8 -1 {1 OnixToken01 7 -1}
+MONSTER Ekans 8 -1 {0 ShadowBall028 -1 32}
+MONSTER Ditto 5 -1 {1 DittoToken01 4 -1}
+VILLAGER Erika -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Zubat 2 -1 {1 ZubatToken02 5 -1}
+MONSTER Zubat 2 -1 {0 VineWhip031 -1 24}
+MONSTER Zubat 2 -1 {1 ZubatToken04 5 -1}
+MONSTER Krabby 3 -1 {1 KrabbyToken01 6 -1}
+MONSTER Zubat 2 -1 {0 Ember034 -1 26}
+VILLAGER Koga -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Caterpie 3 -1 {1 CaterpieToken01 6 -1}
+MONSTER Oddish 4 -1 {1 OddishToken01 7 -1}
+MONSTER Kabutops 6 -1 {0 WaterGun037 -1 28}
+MONSTER Weedle 6 -1 {1 WeedleToken01 5 -1}
+MONSTER Pidgey 1 -1 {1 PidgeyToken03 4 -1}
+MONSTER Rattata 4 -1 {0 ThunderShock040 -1 30}
+VILLAGER Sabrina -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Caterpie 3 -1 {1 CaterpieToken02 6 -1}
+MONSTER Magneton 3 -1 {1 MagnetonToken01 6 -1}
+MONSTER Mankey 1 -1 {0 KarateChop043 -1 32}
+MONSTER Magikarp 2 -1 {1 MagikarpToken06 5 -1}
+MONSTER Wigglytuff 1 -1 {1 WigglytuffToken01 4 -1}
+VILLAGER Blaine -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Zubat 2 -1 {0 RazorLeaf046 -1 24}
+MONSTER Rattata 4 -1 {1 RattataToken07 7 -1}
+MONSTER Goldeen 7 -1 {1 GoldeenToken01 6 -1}
+MONSTER Hitmonlee 3 -1 {0 IceBeam049 -1 26}
+MONSTER Rattata 4 -1 {1 RattataToken08 7 -1}
+VILLAGER Giovanni -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Rapidash 7 -1 {1 RapidashToken01 6 -1}
+MONSTER Rattata 4 -1 {0 Flamethrower052 -1 28}
+MONSTER Pidgeot 3 -1 {1 PidgeotToken01 6 -1}
+MONSTER Weedle 6 -1 {1 WeedleToken02 5 -1}
+MONSTER Koffing 6 -1 {0 RockThrow055 -1 30}
+MONSTER Kakuna 7 -1 {1 KakunaToken01 6 -1}
+VILLAGER NurseJoy -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Venusaur 4 -1 {1 VenusaurToken01 7 -1}
+MONSTER Zubat 2 -1 {0 ShadowBall058 -1 32}
+MONSTER Grimer 1 -1 {1 GrimerToken02 4 -1}
+MONSTER Dragonite 6 -1 {1 DragoniteToken01 5 -1}
+MONSTER Weedle 6 -1 {0 VineWhip061 -1 24}
+VILLAGER OfficerJenny -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Pikachu 2 -1 {1 PikachuToken01 5 -1}
+MONSTER Koffing 6 -1 {1 KoffingToken02 5 -1}
+MONSTER Nidoqueen 8 -1 {0 Ember064 -1 26}
+MONSTER Dragonair 5 -1 {1 DragonairToken01 4 -1}
+MONSTER Pidgey 1 -1 {1 PidgeyToken04 4 -1}
+VILLAGER Bill -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Machop 3 -1 {0 WaterGun067 -1 28}
+MONSTER Primeape 2 -1 {1 PrimeapeToken01 5 -1}
+MONSTER Seadra 6 -1 {1 SeadraToken01 5 -1}
+MONSTER Paras 7 -1 {0 ThunderShock070 -1 30}
+MONSTER Growlithe 3 -1 {1 GrowlitheToken01 6 -1}
+MONSTER Koffing 6 -1 {1 KoffingToken03 5 -1}
+VILLAGER MrFuji -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Diglett 3 -1 {0 KarateChop073 -1 32}
+MONSTER Parasect 8 -1 {1 ParasectToken01 7 -1}
+MONSTER Rattata 4 -1 {1 RattataToken10 7 -1}
+MONSTER Abra 8 -1 {0 RazorLeaf076 -1 24}
+MONSTER Shellder 3 -1 {1 ShellderToken01 6 -1}
+VILLAGER Daisy -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Zubat 2 -1 {1 ZubatToken08 5 -1}
+MONSTER Shellder 3 -1 {0 IceBeam079 -1 26}
+MONSTER Doduo 5 -1 {1 DoduoToken03 4 -1}
+MONSTER Cubone 1 -1 {1 CuboneToken01 4 -1}
+MONSTER Magikarp 2 -1 {0 Flamethrower082 -1 28}
+VILLAGER Blue -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Drowzee 1 -1 {1 DrowzeeToken01 4 -1}
+MONSTER Rhyhorn 8 -1 {1 RhyhornToken01 7 -1}
+MONSTER Magikarp 2 -1 {0 RockThrow085 -1 30}
+MONSTER Vulpix 6 -1 {1 VulpixToken01 5 -1}
+MONSTER Weedle 6 -1 {1 WeedleToken04 5 -1}
+MONSTER Jigglypuff 8 -1 {0 ShadowBall088 -1 32}
+VILLAGER Red -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Kangaskhan 4 -1 {1 KangaskhanToken01 7 -1}
+MONSTER Rattata 4 -1 {1 RattataToken11 7 -1}
+MONSTER Rattata 4 -1 {0 VineWhip091 -1 24}
+MONSTER Weedle 6 -1 {1 WeedleToken05 5 -1}
+MONSTER Gastly 5 -1 {1 GastlyToken01 4 -1}
+VILLAGER Jessie -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Poliwrath 7 -1 {0 Ember094 -1 26}
+MONSTER Magikarp 2 -1 {1 MagikarpToken09 5 -1}
+MONSTER Charmeleon 6 -1 {1 CharmeleonToken01 5 -1}
+MONSTER Venonat 1 -1 {0 WaterGun097 -1 28}
+MONSTER Zubat 2 -1 {1 ZubatToken09 5 -1}
+VILLAGER James -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Rattata 4 -1 {1 RattataToken13 7 -1}
+MONSTER Ekans 8 -1 {0 ThunderShock100 -1 30}
+MONSTER Venonat 1 -1 {1 VenonatToken02 4 -1}
+MONSTER Weedle 6 -1 {1 WeedleToken06 5 -1}
+MONSTER Grimer 1 -1 {0 KarateChop103 -1 32}
+MONSTER Zubat 2 -1 {1 ZubatToken10 5 -1}
+VILLAGER Tracey -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Ekans 8 -1 {1 EkansToken03 7 -1}
+MONSTER Rattata 4 -1 {0 RazorLeaf106 -1 24}
+MONSTER Magikarp 2 -1 {1 MagikarpToken10 5 -1}
+MONSTER Rattata 4 -1 {1 RattataToken15 7 -1}
+MONSTER Clefairy 4 -1 {0 IceBeam109 -1 26}
+VILLAGER Delia -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Magikarp 2 -1 {1 MagikarpToken11 5 -1}
+MONSTER Caterpie 3 -1 {1 CaterpieToken03 6 -1}
+MONSTER Weedle 6 -1 {0 Flamethrower112 -1 28}
+MONSTER Chansey 2 -1 {1 ChanseyToken01 5 -1}
+MONSTER Blastoise 2 -1 {1 BlastoiseToken01 5 -1}
+MONSTER Pidgeotto 2 -1 {0 RockThrow115 -1 30}
+VILLAGER Ash -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Zubat 2 -1 {1 ZubatToken11 5 -1}
+MONSTER Pidgey 1 -1 {1 PidgeyToken05 4 -1}
+MONSTER Zubat 2 -1 {0 ShadowBall118 -1 32}
+MONSTER Vaporeon 7 -1 {1 VaporeonToken01 6 -1}
+MONSTER Geodude 3 -1 {1 GeodudeToken01 6 -1}
+VILLAGER ProfessorOak -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Drowzee 1 -1 {0 VineWhip121 -1 24}
+MONSTER Zubat 2 -1 {1 ZubatToken13 5 -1}
+MONSTER Ponyta 6 -1 {1 PonytaToken01 5 -1}
+MONSTER Pidgey 1 -1 {0 Ember124 -1 26}
+MONSTER Slowpoke 8 -1 {1 SlowpokeToken01 7 -1}
+VILLAGER Brock -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Zubat 2 -1 {1 ZubatToken14 5 -1}
+MONSTER Gastly 5 -1 {0 WaterGun127 -1 28}
+MONSTER Magikarp 2 -1 {1 MagikarpToken12 5 -1}
+MONSTER Krabby 3 -1 {1 KrabbyToken02 6 -1}
+MONSTER Eevee 6 -1 {0 ThunderShock130 -1 30}
+MONSTER Poliwag 5 -1 {1 PoliwagToken01 4 -1}
+VILLAGER Misty -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Rattata 4 -1 {1 RattataToken16 7 -1}
+MONSTER Raticate 5 -1 {0 KarateChop133 -1 32}
+MONSTER Metapod 4 -1 {1 MetapodToken01 7 -1}
+MONSTER Omastar 4 -1 {1 OmastarToken01 7 -1}
+MONSTER Rattata 4 -1 {0 RazorLeaf136 -1 24}
+VILLAGER LtSurge -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Vileplume 6 -1 {1 VileplumeToken01 5 -1}
+MONSTER Drowzee 1 -1 {1 DrowzeeToken03 4 -1}
+MONSTER Weedle 6 -1 {0 IceBeam139 -1 26}
+MONSTER Pidgey 1 -1 {1 PidgeyToken07 4 -1}
+MONSTER Victreebel 8 -1 {1 VictreebelToken01 7 -1}
+VILLAGER Erika -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Rattata 4 -1 {0 Flamethrower142 -1 28}
+MONSTER Kingler 4 -1 {1 KinglerToken01 7 -1}
+MONSTER Spearow 6 -1 {1 SpearowToken03 5 -1}
+MONSTER Voltorb 5 -1 {0 RockThrow145 -1 30}
+MONSTER Zubat 2 -1 {1 ZubatToken15 5 -1}
+MONSTER Arbok 1 -1 {1 ArbokToken01 4 -1}
+VILLAGER Koga -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Ninetales 7 -1 {0 ShadowBall148 -1 32}
+MONSTER Tentacruel 2 -1 {1 TentacruelToken01 5 -1}
+MONSTER Diglett 3 -1 {1 DiglettToken02 6 -1}
+MONSTER Rattata 4 -1 {0 VineWhip151 -1 24}
+MONSTER Lapras 4 -1 {1 LaprasToken01 7 -1}
+VILLAGER Sabrina -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Weedle 6 -1 {1 WeedleToken09 5 -1}
+MONSTER Rattata 4 -1 {0 Ember154 -1 26}
+MONSTER Nidoking 3 -1 {1 NidokingToken01 6 -1}
+MONSTER Koffing 6 -1 {1 KoffingToken04 5 -1}
+MONSTER Machamp 5 -1 {0 WaterGun157 -1 28}
+VILLAGER Blaine -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Oddish 4 -1 {1 OddishToken02 7 -1}
+MONSTER Pidgey 1 -1 {1 PidgeyToken08 4 -1}
+MONSTER Pidgey 1 -1 {0 ThunderShock160 -1 30}
+MONSTER Krabby 3 -1 {1 KrabbyToken03 6 -1}
+MONSTER Weedle 6 -1 {1 WeedleToken10 5 -1}
+MONSTER Magnemite 2 -1 {0 KarateChop163 -1 32}
+VILLAGER Giovanni -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Exeggutor 8 -1 {1 ExeggutorToken01 7 -1}
+MONSTER Gloom 5 -1 {1 GloomToken01 4 -1}
+MONSTER Muk 2 -1 {0 RazorLeaf166 -1 24}
+MONSTER Machop 3 -1 {1 MachopToken02 6 -1}
+MONSTER Pinsir 8 -1 {1 PinsirToken01 7 -1}
+VILLAGER NurseJoy -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Zubat 2 -1 {0 IceBeam169 -1 26}
+MONSTER Mankey 1 -1 {1 MankeyToken02 4 -1}
+MONSTER Tentacool 1 -1 {1 TentacoolToken02 4 -1}
+MONSTER Machop 3 -1 {0 Flamethrower172 -1 28}
+MONSTER Pidgey 1 -1 {1 PidgeyToken10 4 -1}
+VILLAGER OfficerJenny -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Oddish 4 -1 {1 OddishToken03 7 -1}
+MONSTER Dewgong 8 -1 {0 RockThrow175 -1 30}
+MONSTER Ponyta 6 -1 {1 PonytaToken02 5 -1}
+MONSTER Rattata 4 -1 {1 RattataToken21 7 -1}
+MONSTER Magmar 7 -1 {0 ShadowBall178 -1 32}
+MONSTER Drowzee 1 -1 {1 DrowzeeToken04 4 -1}
+VILLAGER Bill -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Arcanine 4 -1 {1 ArcanineToken01 7 -1}
+MONSTER Pidgey 1 -1 {0 VineWhip181 -1 24}
+MONSTER Zubat 2 -1 {1 ZubatToken17 5 -1}
+MONSTER Magikarp 2 -1 {1 MagikarpToken13 5 -1}
+MONSTER Krabby 3 -1 {0 Ember184 -1 26}
+VILLAGER MrFuji -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Zubat 2 -1 {1 ZubatToken18 5 -1}
+MONSTER Squirtle 8 -1 {1 SquirtleToken01 7 -1}
+MONSTER Zubat 2 -1 {0 WaterGun187 -1 28}
+MONSTER Geodude 3 -1 {1 GeodudeToken02 6 -1}
+MONSTER Staryu 1 -1 {1 StaryuToken01 4 -1}
+VILLAGER Daisy -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Zubat 2 -1 {0 ThunderShock190 -1 30}
+MONSTER Dodrio 6 -1 {1 DodrioToken01 5 -1}
+MONSTER Zubat 2 -1 {1 ZubatToken21 5 -1}
+MONSTER Weedle 6 -1 {0 KarateChop193 -1 32}
+MONSTER Gyarados 3 -1 {1 GyaradosToken01 6 -1}
+MONSTER Hitmonchan 4 -1 {1 HitmonchanToken01 7 -1}
+VILLAGER Blue -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Rattata 4 -1 {0 RazorLeaf196 -1 24}
+MONSTER Rattata 4 -1 {1 RattataToken23 7 -1}
+MONSTER Goldeen 7 -1 {1 GoldeenToken02 6 -1}
+MONSTER Aerodactyl 7 -1 {0 IceBeam199 -1 26}
+MONSTER Electabuzz 6 -1 {1 ElectabuzzToken01 5 -1}
+VILLAGER Red -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Jolteon 8 -1 {1 JolteonToken01 7 -1}
+MONSTER Zubat 2 -1 {0 Flamethrower202 -1 28}
+MONSTER Sandshrew 4 -1 {1 SandshrewToken01 7 -1}
+MONSTER Weedle 6 -1 {1 WeedleToken12 5 -1}
+MONSTER Weepinbell 7 -1 {0 RockThrow205 -1 30}
+MONSTER Pidgey 1 -1 {1 PidgeyToken12 4 -1}
+VILLAGER Jessie -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Rattata 4 -1 {1 RattataToken24 7 -1}
+MONSTER Alakazam 2 -1 {0 ShadowBall208 -1 32}
+MONSTER Tangela 3 -1 {1 TangelaToken01 6 -1}
+MONSTER Rattata 4 -1 {1 RattataToken25 7 -1}
+MONSTER Pidgey 1 -1 {0 VineWhip211 -1 24}
+VILLAGER James -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Geodude 3 -1 {1 GeodudeToken03 6 -1}
+MONSTER Zubat 2 -1 {1 ZubatToken23 5 -1}
+MONSTER Rattata 4 -1 {0 Ember214 -1 26}
+MONSTER Rattata 4 -1 {1 RattataToken27 7 -1}
+MONSTER Magikarp 2 -1 {1 MagikarpToken14 5 -1}
+VILLAGER Tracey -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Rattata 4 -1 {0 WaterGun217 -1 28}
+MONSTER Shellder 3 -1 {1 ShellderToken03 6 -1}
+MONSTER Venonat 1 -1 {1 VenonatToken03 4 -1}
+MONSTER Bellsprout 6 -1 {0 ThunderShock220 -1 30}
+MONSTER Rattata 4 -1 {1 RattataToken29 7 -1}
+MONSTER Mankey 1 -1 {1 MankeyToken03 4 -1}
+VILLAGER Delia -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Paras 7 -1 {0 KarateChop223 -1 32}
+MONSTER Rattata 4 -1 {1 RattataToken30 7 -1}
+MONSTER Diglett 3 -1 {1 DiglettToken03 6 -1}
+MONSTER Rattata 4 -1 {0 RazorLeaf226 -1 24}
+MONSTER Rattata 4 -1 {1 RattataToken32 7 -1}
+VILLAGER Ash -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Pidgey 1 -1 {1 PidgeyToken14 4 -1}
+MONSTER Weedle 6 -1 {0 IceBeam229 -1 26}
+MONSTER NidoranM 1 -1 {1 NidoranMToken01 4 -1}
+MONSTER Butterfree 5 -1 {1 ButterfreeToken01 4 -1}
+MONSTER Flareon 1 -1 {0 Flamethrower232 -1 28}
+VILLAGER ProfessorOak -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Poliwag 5 -1 {1 PoliwagToken02 4 -1}
+MONSTER Zubat 2 -1 {1 ZubatToken24 5 -1}
+MONSTER Rattata 4 -1 {0 RockThrow235 -1 30}
+MONSTER Magikarp 2 -1 {1 MagikarpToken15 5 -1}
+MONSTER Kabuto 5 -1 {1 KabutoToken01 4 -1}
+MONSTER Krabby 3 -1 {0 ShadowBall238 -1 32}
+VILLAGER Brock -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Drowzee 1 -1 {1 DrowzeeToken05 4 -1}
+MONSTER Zubat 2 -1 {1 ZubatToken25 5 -1}
+MONSTER Scyther 4 -1 {0 VineWhip241 -1 24}
+MONSTER Poliwag 5 -1 {1 PoliwagToken03 4 -1}
+MONSTER Ekans 8 -1 {1 EkansToken04 7 -1}
+VILLAGER Misty -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Golduck 8 -1 {0 Ember244 -1 26}
+MONSTER Pidgey 1 -1 {1 PidgeyToken15 4 -1}
+MONSTER Jynx 5 -1 {1 JynxToken01 4 -1}
+MONSTER Gengar 7 -1 {0 WaterGun247 -1 28}
+MONSTER Venonat 1 -1 {1 VenonatToken04 4 -1}
+VILLAGER LtSurge -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Ponyta 6 -1 {1 PonytaToken03 5 -1}
+MONSTER Goldeen 7 -1 {0 ThunderShock250 -1 30}
+MONSTER Exeggcute 7 -1 {1 ExeggcuteToken01 6 -1}
+MONSTER Doduo 5 -1 {1 DoduoToken04 4 -1}
+MONSTER Doduo 5 -1 {0 KarateChop253 -1 32}
+MONSTER Weedle 6 -1 {1 WeedleToken14 5 -1}
+VILLAGER Erika -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Pidgey 1 -1 {1 PidgeyToken16 4 -1}
+MONSTER Sandslash 5 -1 {0 RazorLeaf256 -1 24}
+MONSTER Magikarp 2 -1 {1 MagikarpToken16 5 -1}
+MONSTER MrMime 3 -1 {1 MrMimeToken01 6 -1}
+MONSTER Meowth 5 -1 {0 IceBeam259 -1 26}
+VILLAGER Koga -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Magnemite 2 -1 {1 MagnemiteToken02 5 -1}
+MONSTER Voltorb 5 -1 {1 VoltorbToken03 4 -1}
+MONSTER Spearow 6 -1 {0 Flamethrower262 -1 28}
+MONSTER Rattata 4 -1 {1 RattataToken34 7 -1}
+MONSTER Weedle 6 -1 {1 WeedleToken15 5 -1}
+VILLAGER Sabrina -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Pidgey 1 -1 {0 RockThrow265 -1 30}
+MONSTER Voltorb 5 -1 {1 VoltorbToken04 4 -1}
+MONSTER Rattata 4 -1 {1 RattataToken35 7 -1}
+MONSTER Rattata 4 -1 {0 ShadowBall268 -1 32}
+MONSTER Omanyte 3 -1 {1 OmanyteToken01 6 -1}
+MONSTER Rattata 4 -1 {1 RattataToken37 7 -1}
+VILLAGER Blaine -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER NidoranF 6 -1 {0 VineWhip271 -1 24}
+MONSTER Voltorb 5 -1 {1 VoltorbToken05 4 -1}
+MONSTER Wartortle 1 -1 {1 WartortleToken01 4 -1}
+MONSTER Pidgey 1 -1 {0 Ember274 -1 26}
+MONSTER Charmander 5 -1 {1 CharmanderToken01 4 -1}
+VILLAGER Giovanni -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Magnemite 2 -1 {1 MagnemiteToken03 5 -1}
+MONSTER Beedrill 8 -1 {0 WaterGun277 -1 28}
+MONSTER Caterpie 3 -1 {1 CaterpieToken04 6 -1}
+MONSTER Grimer 1 -1 {1 GrimerToken04 4 -1}
+MONSTER Magikarp 2 -1 {0 ThunderShock280 -1 30}
+VILLAGER NurseJoy -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Horsea 5 -1 {1 HorseaToken01 4 -1}
+MONSTER Spearow 6 -1 {1 SpearowToken05 5 -1}
+MONSTER Rhydon 1 -1 {0 KarateChop283 -1 32}
+MONSTER Geodude 3 -1 {1 GeodudeToken04 6 -1}
+MONSTER Paras 7 -1 {1 ParasToken04 6 -1}
+MONSTER Weezing 7 -1 {0 RazorLeaf286 -1 24}
+VILLAGER OfficerJenny -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Oddish 4 -1 {1 OddishToken04 7 -1}
+MONSTER Fearow 7 -1 {1 FearowToken01 6 -1}
+MONSTER Pidgey 1 -1 {0 IceBeam289 -1 26}
+MONSTER Caterpie 3 -1 {1 CaterpieToken05 6 -1}
+MONSTER Poliwhirl 6 -1 {1 PoliwhirlToken01 5 -1}
+VILLAGER Bill -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Zubat 2 -1 {0 Flamethrower292 -1 28}
+MONSTER Farfetchd 4 -1 {1 FarfetchdToken01 7 -1}
+MONSTER Mankey 1 -1 {1 MankeyToken04 4 -1}
+MONSTER Pidgey 1 -1 {0 RockThrow295 -1 30}
+MONSTER Charizard 7 -1 {1 CharizardToken01 6 -1}
+VILLAGER MrFuji -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Shellder 3 -1 {1 ShellderToken04 6 -1}
+MONSTER Seaking 8 -1 {0 ShadowBall298 -1 32}
+MONSTER Pidgey 1 -1 {1 PidgeyToken21 4 -1}
+MONSTER Zubat 2 -1 {1 ZubatToken27 5 -1}
+MONSTER Weedle 6 -1 {0 VineWhip301 -1 24}
+MONSTER Ekans 8 -1 {1 EkansToken05 7 -1}
+VILLAGER Daisy -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Koffing 6 -1 {1 KoffingToken05 5 -1}
+MONSTER Raichu 3 -1 {0 Ember304 -1 26}
+MONSTER Zubat 2 -1 {1 ZubatToken28 5 -1}
+MONSTER Ponyta 6 -1 {1 PonytaToken04 5 -1}
+MONSTER Tentacool 1 -1 {0 WaterGun307 -1 28}
+VILLAGER Blue -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Pidgey 1 -1 {1 PidgeyToken22 4 -1}
+MONSTER Pidgey 1 -1 {1 PidgeyToken23 4 -1}
+MONSTER Starmie 2 -1 {0 ThunderShock310 -1 30}
+MONSTER Nidorina 7 -1 {1 NidorinaToken01 6 -1}
+MONSTER Dugtrio 4 -1 {1 DugtrioToken01 7 -1}
+MONSTER Seel 7 -1 {0 KarateChop313 -1 32}
+VILLAGER Red -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Pidgey 1 -1 {1 PidgeyToken24 4 -1}
+MONSTER Pidgey 1 -1 {1 PidgeyToken25 4 -1}
+MONSTER Zubat 2 -1 {0 RazorLeaf316 -1 24}
+MONSTER Zubat 2 -1 {1 ZubatToken30 5 -1}
+MONSTER Goldeen 7 -1 {1 GoldeenToken04 6 -1}
+VILLAGER Jessie -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Growlithe 3 -1 {0 IceBeam319 -1 26}
+MONSTER Weedle 6 -1 {1 WeedleToken17 5 -1}
+MONSTER Tentacool 1 -1 {1 TentacoolToken04 4 -1}
+MONSTER Weedle 6 -1 {0 Flamethrower322 -1 28}
+MONSTER Paras 7 -1 {1 ParasToken05 6 -1}
+VILLAGER James -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Ivysaur 3 -1 {1 IvysaurToken01 6 -1}
+MONSTER Magnemite 2 -1 {0 RockThrow325 -1 30}
+MONSTER Rattata 4 -1 {1 RattataToken38 7 -1}
+MONSTER Rattata 4 -1 {1 RattataToken39 7 -1}
+MONSTER Rattata 4 -1 {0 ShadowBall328 -1 32}
+MONSTER Machoke 4 -1 {1 MachokeToken01 7 -1}
+VILLAGER Tracey -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Magikarp 2 -1 {1 MagikarpToken18 5 -1}
+MONSTER Weedle 6 -1 {0 VineWhip331 -1 24}
+MONSTER Magikarp 2 -1 {1 MagikarpToken19 5 -1}
+MONSTER Poliwag 5 -1 {1 PoliwagToken04 4 -1}
+MONSTER Electrode 6 -1 {0 Ember334 -1 26}
+VILLAGER Delia -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Snorlax 8 -1 {1 SnorlaxToken01 7 -1}
+MONSTER Pidgey 1 -1 {1 PidgeyToken26 4 -1}
+MONSTER Rattata 4 -1 {0 WaterGun337 -1 28}
+MONSTER Gastly 5 -1 {1 GastlyToken03 4 -1}
+MONSTER Mankey 1 -1 {1 MankeyToken05 4 -1}
+VILLAGER Ash -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Rattata 4 -1 {0 ThunderShock340 -1 30}
+MONSTER Diglett 3 -1 {1 DiglettToken04 6 -1}
+MONSTER Geodude 3 -1 {1 GeodudeToken05 6 -1}
+MONSTER Pidgey 1 -1 {0 KarateChop343 -1 32}
+MONSTER Venonat 1 -1 {1 VenonatToken05 4 -1}
+MONSTER Lickitung 5 -1 {1 LickitungToken01 4 -1}
+VILLAGER ProfessorOak -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Ponyta 6 -1 {0 RazorLeaf346 -1 24}
+MONSTER Gastly 5 -1 {1 GastlyToken04 4 -1}
+MONSTER Graveler 4 -1 {1 GravelerToken01 7 -1}
+MONSTER Zubat 2 -1 {0 IceBeam349 -1 26}
+MONSTER Pidgey 1 -1 {1 PidgeyToken28 4 -1}
+VILLAGER Brock -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Pidgey 1 -1 {1 PidgeyToken29 4 -1}
+MONSTER Rattata 4 -1 {0 Flamethrower352 -1 28}
+MONSTER Machop 3 -1 {1 MachopToken04 6 -1}
+MONSTER Magikarp 2 -1 {1 MagikarpToken20 5 -1}
+MONSTER Shellder 3 -1 {0 RockThrow355 -1 30}
+VILLAGER Misty -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Golem 5 -1 {1 GolemToken01 4 -1}
+MONSTER Magnemite 2 -1 {1 MagnemiteToken05 5 -1}
+MONSTER Rattata 4 -1 {0 ShadowBall358 -1 32}
+MONSTER Zubat 2 -1 {1 ZubatToken32 5 -1}
+MONSTER Magikarp 2 -1 {1 MagikarpToken21 5 -1}
+MONSTER Pidgey 1 -1 {0 VineWhip361 -1 24}
+VILLAGER LtSurge -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Poliwag 5 -1 {1 PoliwagToken05 4 -1}
+MONSTER Slowbro 1 -1 {1 SlowbroToken01 4 -1}
+MONSTER Dratini 4 -1 {0 Ember364 -1 26}
+MONSTER Weedle 6 -1 {1 WeedleToken20 5 -1}
+MONSTER Persian 6 -1 {1 PersianToken01 5 -1}
+VILLAGER Erika -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Zubat 2 -1 {0 WaterGun367 -1 28}
+MONSTER Rattata 4 -1 {1 RattataToken45 7 -1}
+MONSTER Rattata 4 -1 {1 RattataToken46 7 -1}
+MONSTER Rattata 4 -1 {0 ThunderShock370 -1 30}
+MONSTER Zubat 2 -1 {1 ZubatToken34 5 -1}
+VILLAGER Koga -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Rattata 4 -1 {1 RattataToken48 7 -1}
+MONSTER Pidgey 1 -1 {0 KarateChop373 -1 32}
+MONSTER Pidgey 1 -1 {1 PidgeyToken32 4 -1}
+MONSTER Grimer 1 -1 {1 GrimerToken05 4 -1}
+MONSTER Golbat 3 -1 {0 RazorLeaf376 -1 24}
+MONSTER Gastly 5 -1 {1 GastlyToken05 4 -1}
+VILLAGER Sabrina -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Rattata 4 -1 {1 RattataToken49 7 -1}
+MONSTER Goldeen 7 -1 {0 IceBeam379 -1 26}
+MONSTER Clefable 5 -1 {1 ClefableToken01 4 -1}
+MONSTER Magikarp 2 -1 {1 MagikarpToken22 5 -1}
+MONSTER Venomoth 2 -1 {0 Flamethrower382 -1 28}
+VILLAGER Blaine -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Pidgey 1 -1 {1 PidgeyToken33 4 -1}
+MONSTER Kadabra 1 -1 {1 KadabraToken01 4 -1}
+MONSTER Pidgey 1 -1 {0 RockThrow385 -1 30}
+MONSTER Porygon 2 -1 {1 PorygonToken01 5 -1}
+MONSTER Tentacool 1 -1 {1 TentacoolToken05 4 -1}
+VILLAGER Giovanni -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Machop 3 -1 {0 ShadowBall388 -1 32}
+MONSTER Pidgey 1 -1 {1 PidgeyToken35 4 -1}
+MONSTER Cloyster 4 -1 {1 CloysterToken01 7 -1}
+MONSTER Oddish 4 -1 {0 VineWhip391 -1 24}
+MONSTER Nidorino 2 -1 {1 NidorinoToken01 5 -1}
+MONSTER Zubat 2 -1 {1 ZubatToken35 5 -1}
+VILLAGER NurseJoy -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Rattata 4 -1 {0 Ember394 -1 26}
+MONSTER Magikarp 2 -1 {1 MagikarpToken23 5 -1}
+MONSTER Marowak 2 -1 {1 MarowakToken01 5 -1}
+MONSTER Magikarp 2 -1 {0 WaterGun397 -1 28}
+MONSTER Diglett 3 -1 {1 DiglettToken05 6 -1}
+VILLAGER OfficerJenny -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER Magikarp 2 -1 {1 MagikarpToken25 5 -1}
+MONSTER Articuno 15 -1 {0 ThunderShock400 -1 30}
+MONSTER Zapdos 16 -1 {1 ZapdosToken01 5 -1}
+MONSTER Moltres 17 -1 {1 MoltresToken01 6 -1}
+MONSTER Mewtwo 25 -1 {0 KarateChop403 -1 32}
+MONSTER Mew 20 -1 {1 MewToken01 7 -1}
+VILLAGER Bill -1 -1 {0 TrainingStick -1 1}
+MERCHANT PokeMart -1 0.25 {}
+MONSTER MissingNo 151 -1 {1 GlitchShard 151 -1}

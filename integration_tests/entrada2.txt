@@ -1,0 +1,7 @@
+MONSTER Orc 1 -1 {0 Axe -1 4}
+MONSTER Bat 1 -1 {1 Fang 7 -1}
+MONSTER Troll 2 -1 {0 Hammer -1 2}
+MERCHANT Trader -1 0.5 {}
+MONSTER Orc 6 -1 {0 WarAxe -1 50}
+MONSTER Dragon 1 -1 {1 Diamond 100 -1}
+MERCHANT Trader -1 2.0 {}
