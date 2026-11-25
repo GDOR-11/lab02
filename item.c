@@ -1,6 +1,6 @@
 // Arquivo: item.c
 //
-// [CES-11] T30.4: Lab04
+// [CES-11] T30.4: Lab05
 // Gabriel Delai Onzi Ramalho
 // 9408
 //
