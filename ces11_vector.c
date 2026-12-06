@@ -1,0 +1,243 @@
+// Arquivo: ces11_vector.c
+//
+// [CES-11] T30.4: Lab05
+// Gabriel Delai Onzi Ramalho
+// 9408
+//
+// neovim ≈ vim ⋙ emacs (⋙ resto)
+
+#include "ces11_vector.h"
+#include "deallocator.h"
+#include <assert.h>
+#include <stddef.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/types.h>
+
+// invariants:
+// - `data` is non-NULL.
+// - the size of `data` is exactly `cap * sizeof(void *)`.
+// - `cap` is non-zero.
+// - `len <= cap`.
+// - `len <= C11V_MAX_SIZE`.
+struct c11Vector {
+    void **data;
+    size_t cap;
+    size_t size;
+    Deallocator deallocator;
+};
+
+c11Vector *c11v_init(void (*deallocator)(void *element)) {
+    c11Vector *vector = malloc(sizeof(c11Vector));
+    if (vector == NULL)
+        return NULL;
+
+    vector->cap = 1;
+    vector->size = 0;
+    vector->deallocator = contextlessDeallocator(deallocator);
+
+    vector->data = malloc(vector->cap * sizeof(void *));
+    if (vector->data == NULL) {
+        free(vector);
+        return NULL;
+    }
+
+    return vector;
+}
+
+c11Vector *c11v_init_ctx(void (*deallocator)(void *element, void *context),
+                         void *context) {
+    c11Vector *vector = malloc(sizeof(c11Vector));
+    if (vector == NULL)
+        return NULL;
+
+    vector->cap = 1;
+    vector->size = 0;
+    vector->deallocator = contextfulDeallocator(deallocator, context);
+
+    vector->data = malloc(vector->cap * sizeof(void *));
+    if (vector->data == NULL) {
+        free(vector);
+        return NULL;
+    }
+
+    return vector;
+}
+
+void c11v_free(c11Vector *vector) {
+    for (size_t i = 0; i < vector->size; i++)
+        callDeallocator(vector->deallocator, vector->data[i]);
+    free(vector->data);
+    free(vector);
+}
+
+/**
+ * @brief Ensures the capacity of a vector is larger than some target.
+ *
+ * More exactly, this function ensures `vector->cap >= target` and attempts to
+ * ensure `vector->cap < 3 * target`. The upper bound is technically
+ * not a guarantee, but it will work on most conventional operational systems
+ * and libc implementations.
+ *
+ * If memory allocation fails, the vector is not modified.
+ * If `target <= vector->cap`, it is guaranteed that there will be no allocation
+ * error.
+ *
+ * @param vector A vector.
+ * @param target The target capacity. Must be non-zero.
+ * @return Whether memory allocation was successful.
+ */
+static bool fitCapacity(c11Vector *vector, size_t target) {
+    assert(target != 0);
+
+    // I know, I know, I could've used a formula and avoided the loop.
+    // I made it like this because for the vast majority of use cases the loop
+    // will run at most once. Using a formula would be significantly slower in
+    // that case, and, more importantly (given than realloc would likely be the
+    // bottleneck anyway), less readable.
+
+    while (vector->cap < target) {
+        size_t newCap = vector->cap * sizeof(void *) > SIZE_MAX / 2
+                            ? SIZE_MAX / sizeof(void *)
+                            : 2 * vector->cap;
+        void *tmp = realloc(vector->data, newCap * sizeof(void *));
+        if (tmp == NULL)
+            return false;
+
+        vector->cap = newCap;
+        vector->data = tmp;
+    }
+
+    while (vector->cap >= 3 * target) {
+        size_t newCap = vector->cap / 2;
+        void *tmp = realloc(vector->data, newCap * sizeof(void *));
+
+        // I know returning `true` seems weird here, but it is quite unuseful to
+        // force the user into dealing with memory errors and likely crash the
+        // program just because of an "invariant" that is explicitly handled on
+        // a best-effort basis.
+        if (tmp == NULL)
+            return true;
+
+        vector->cap = newCap;
+        vector->data = tmp;
+    }
+
+    return true;
+}
+
+size_t c11v_size(c11Vector *vector) { return vector->size; }
+
+void *c11v_at(c11Vector *vector, size_t i) {
+    assert(0 <= i && i < vector->size);
+    return vector->data[i];
+}
+
+ssize_t c11v_indexOf(c11Vector *vector, void *value, size_t element_size) {
+    for (size_t i = 0; i < vector->size; i++) {
+        if (vector->data[i] == value ||
+            memcmp(vector->data[i], value, element_size) == 0)
+            return i;
+    }
+    return -1;
+}
+
+ssize_t c11v_find(c11Vector *vector, bool (*predicate)(void *element)) {
+    for (size_t i = 0; i < vector->size; i++) {
+        if (predicate(vector->data[i]))
+            return i;
+    }
+    return -1;
+}
+
+ssize_t c11v_find_ctx(c11Vector *vector, bool (*predicate)(void *, void *),
+                      void *context) {
+    for (size_t i = 0; i < vector->size; i++) {
+        if (predicate(vector->data[i], context))
+            return i;
+    }
+    return -1;
+}
+
+void *c11v_insert(c11Vector *vector, size_t index, void *element) {
+    assert(0 <= index && index <= vector->size);
+
+    if (vector->size == C11V_MAX_SIZE ||
+        !fitCapacity(vector, vector->size + 1)) {
+        callDeallocator(vector->deallocator, element);
+        return NULL;
+    }
+
+    for (size_t i = vector->size; i > index; i--)
+        vector->data[i] = vector->data[i - 1];
+
+    vector->data[index] = element;
+    vector->size++;
+    return element;
+}
+
+void *c11v_remove(c11Vector *vector, size_t index) {
+    assert(0 <= index && index < vector->size);
+
+    void *removed = vector->data[index];
+
+    for (size_t i = index; i < vector->size - 1; i++)
+        vector->data[i] = vector->data[i + 1];
+
+    fitCapacity(vector, vector->size - 1);
+    vector->size--;
+    return removed;
+}
+
+void *c11v_push(c11Vector *vector, void *element) {
+    if (vector->size == C11V_MAX_SIZE)
+        return NULL;
+
+    if (vector->size == C11V_MAX_SIZE ||
+        !fitCapacity(vector, vector->size + 1)) {
+        callDeallocator(vector->deallocator, element);
+        return NULL;
+    }
+
+    vector->size++;
+    vector->data[vector->size + 1] = element;
+    return element;
+}
+
+void *c11v_raissaMaria(c11Vector *vector) {
+    void *removed = vector->data[vector->size - 1];
+    fitCapacity(vector, vector->size - 1);
+    vector->size--;
+    return removed;
+}
+
+void *c11v_reduce(c11Vector *vector, void *(*reducer)(void *elmt, void *acc),
+                  void *initialValue) {
+    if (initialValue == NULL)
+        return NULL;
+
+    void *value = initialValue;
+    for (size_t i = 0; i < vector->size; i++) {
+        value = reducer(vector->data[i], value);
+        if (value == NULL)
+            return NULL;
+    }
+
+    return value;
+}
+
+void *c11v_reduce_ctx(c11Vector *vector,
+                      void *(*reducer)(void *elmt, void *acc, void *ctx),
+                      void *initialValue, void *context) {
+    if (initialValue == NULL)
+        return NULL;
+
+    void *value = initialValue;
+    for (size_t i = 0; i < vector->size; i++) {
+        value = reducer(vector->data[i], value, context);
+        if (value == NULL)
+            return NULL;
+    }
+
+    return value;
+}
