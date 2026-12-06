@@ -202,6 +202,9 @@ char *PC_backpackToStr(PC *pc) {
 }
 
 static void *appendBestiaryEntry(void *name, void *victories, void *acc) {
+    if (*(int *)victories == 0)
+        return acc;
+
     char *newStr = srprintf(acc, " [%s, %d]", (char *)name, *(int *)victories);
     if (newStr == NULL)
         free(acc);
