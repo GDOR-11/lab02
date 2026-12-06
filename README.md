@@ -1,7 +1,7 @@
 para compilar, rode este comando no diretorio gabriel_delai_onzi_ramalho_9408:
 
 ```
-gcc -std=c23 ces11_bst.c ces11_cqueue.c ces11_dlstack.c ces11_graph.c \
+gcc -std=gnu23 ces11_bst.c ces11_cqueue.c ces11_dlstack.c ces11_graph.c \
 ces11_linkedlist.c ces11_vector.c item.c main.c npc.c pc.c utils.c -o prog
 ```
 
