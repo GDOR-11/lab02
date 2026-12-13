@@ -1,2 +1,2 @@
-**** [Orc, 1] [Bat, 1] [Troll, 1]
+**** (16) [Orc] [Bat] [Troll] [Trader] [Orc] [Dragon]
 #### |Game Over| ####

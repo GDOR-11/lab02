@@ -1,3 +1,4 @@
+23 32 9 2
 MONSTER Kenny 1 -1 {0 Crowbar -1 11}
 MERCHANT TomNook -1 0.75 {}
 MONSTER Ganodorf 3 -1 {1 Triforce 19 -1}
@@ -12,7 +13,7 @@ MERCHANT Mordin -1 0.5 {}
 MONSTER Kenny 2 -1 {0 Crowbar -1 4}
 VILLAGER Kirby -1 -1 {0 StarRod -1 999}
 MONSTER Kenny 2 -1 {0 Crowbar -1 4}
-MONSTER Bowser 5 -1 {0 BlueShell -1 6}
+MONSTER NeoVim 5 -1 {0 BlueShell -1 6}
 MONSTER Raticate 3 -1 {0 RatFang -1 3}
 VILLAGER Samus -1 -1 {0 ArmCannon -1 999}
 MERCHANT ScroogeMcDuck -1 1.0 {}
@@ -21,3 +22,35 @@ MONSTER Paratroopa 2 -1 {1 SkyMedal 12 -1}
 VILLAGER PrincessPeach -1 -1 {0 Jump -1 1}
 MERCHANT Scrooge -1 0.25 {}
 MERCHANT Beedle -1 0.75 {}
+0 1 6
+0 4 2
+0 7 1
+0 8 70
+0 9 2
+0 14 24
+1 3 18
+2 8 3
+2 13 25
+3 5 4
+3 14 2
+4 7 8
+4 11 4
+5 10 3
+5 12 18
+6 13 4
+6 15 4
+6 18 2
+8 16 12
+8 17 3
+8 22 10
+9 12 3
+10 13 2
+11 14 3
+14 17 45
+15 19 15
+16 20 2
+17 20 3
+17 21 2
+18 19 3
+19 20 2
+21 22 3
